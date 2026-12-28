@@ -89,6 +89,8 @@ object Backup {
         Prefs.FLIP_TILT to "int",
         Prefs.FLIP_SHADOW to "int",
         Prefs.FLIP_DURATION_MS to "int",
+        Prefs.BG_COLOR to "string",
+        Prefs.FONT_FAMILY to "string",
         Prefs.LETTER_SPACING to "int",
         Prefs.LINE_HEIGHT to "int",
         Prefs.MARGIN_TOP to "int",

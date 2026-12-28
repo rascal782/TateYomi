@@ -24,6 +24,8 @@ object Prefs {
     const val FLIP_TILT = "flip_tilt" // カールの傾き（パーセント、デフォルト100、0〜200）
     const val FLIP_SHADOW = "flip_shadow" // カールの影の濃さ（パーセント、デフォルト100、0〜200）
     const val FLIP_DURATION_MS = "flip_duration_ms" // 自動めくりアニメーション時間（ms、デフォルト430、150〜900）
+    const val BG_COLOR = "bg_color" // 本文の背景色（white/cream/green/blue/dark）
+    const val FONT_FAMILY = "font_family" // フォント（空=デフォルト、serif、sans-serif、file:<パス>）
     const val LETTER_SPACING = "letter_spacing" // 字間（文字サイズに対するパーセント、デフォルト3、-5〜20）
     const val LINE_HEIGHT = "line_height" // 行幅（パーセント、デフォルト190、120〜260）
     const val MARGIN_TOP = "margin_top" // 本文エリアの余白（上）

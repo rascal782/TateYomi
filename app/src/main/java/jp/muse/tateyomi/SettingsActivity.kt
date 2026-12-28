@@ -45,6 +45,10 @@ class SettingsActivity : Activity() {
         bindStepper(R.id.lineHeightMinus, R.id.lineHeightPlus, R.id.lineHeightValue,
             Prefs.LINE_HEIGHT, 190, 120, 260, 5, prefs) { String.format(Locale.US, "%.2f", it / 100.0) }
 
+        // 背景色・フォント
+        bindBgColor(prefs)
+        bindFont(prefs)
+
         // ページめくり調整（感度・確定しきい値・傾き・影・速さ）
         bindFlipAdjustments(prefs)
 
@@ -408,6 +412,75 @@ class SettingsActivity : Activity() {
             show()
         }
         return ::show
+    }
+
+    /** 背景色の選択（白／生成り／薄緑／薄青／ダーク）。 */
+    private fun bindBgColor(prefs: SharedPreferences) {
+        val button = findViewById<Button>(R.id.bgColorButton)
+        val labels = listOf("白", "生成り", "薄緑", "薄青", "ダーク")
+        val keys = listOf("white", "cream", "green", "blue", "dark")
+        fun show() {
+            val i = keys.indexOf(prefs.getString(Prefs.BG_COLOR, "white"))
+            button.text = labels[if (i >= 0) i else 0]
+        }
+        show()
+        button.setOnClickListener {
+            val current = keys.indexOf(prefs.getString(Prefs.BG_COLOR, "white"))
+            AlertDialog.Builder(this)
+                .setTitle("背景色")
+                .setSingleChoiceItems(labels.toTypedArray(), current) { dialog, which ->
+                    prefs.edit().putString(Prefs.BG_COLOR, keys[which]).apply()
+                    show()
+                    dialog.dismiss()
+                }
+                .setNegativeButton("キャンセル", null)
+                .show()
+        }
+    }
+
+    /** フォントの選択。端末にインストール済みのフォントも一覧に出す。 */
+    private fun bindFont(prefs: SharedPreferences) {
+        val button = findViewById<Button>(R.id.fontButton)
+        fun show() {
+            val current = prefs.getString(Prefs.FONT_FAMILY, "") ?: ""
+            button.text = when {
+                current.isEmpty() -> "デフォルト"
+                current == "serif" -> "明朝（serif）"
+                current == "sans-serif" -> "ゴシック（sans-serif）"
+                current.startsWith("file:") -> java.io.File(current.removePrefix("file:")).name
+                else -> current
+            }
+        }
+        show()
+        button.setOnClickListener {
+            val labels = mutableListOf("デフォルト", "明朝（serif）", "ゴシック（sans-serif）")
+            val values = mutableListOf("", "serif", "sans-serif")
+            // 端末フォント（Android 10以降で列挙できる）
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                try {
+                    val files = android.graphics.fonts.SystemFonts.getAvailableFonts()
+                        .mapNotNull { it.file }
+                        .distinctBy { it.absolutePath }
+                        .sortedBy { it.name.lowercase() }
+                    for (f in files) {
+                        labels.add(f.name)
+                        values.add("file:" + f.absolutePath)
+                    }
+                } catch (e: Exception) {
+                    // 列挙できなければ汎用フォントだけ出す
+                }
+            }
+            val current = prefs.getString(Prefs.FONT_FAMILY, "") ?: ""
+            AlertDialog.Builder(this)
+                .setTitle("フォント")
+                .setSingleChoiceItems(labels.toTypedArray(), values.indexOf(current)) { dialog, which ->
+                    prefs.edit().putString(Prefs.FONT_FAMILY, values[which]).apply()
+                    show()
+                    dialog.dismiss()
+                }
+                .setNegativeButton("キャンセル", null)
+                .show()
+        }
     }
 
     /** 見出しタップで中身を開閉する折り畳みセクション。 */

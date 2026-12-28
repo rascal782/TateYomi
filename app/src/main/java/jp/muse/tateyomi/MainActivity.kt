@@ -25,6 +25,9 @@ import android.net.Uri
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import java.io.File
+import java.io.FileInputStream
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
@@ -99,6 +102,8 @@ class MainActivity : Activity() {
     private var flipTiltPercent = 100 // カールの傾き（0〜200）
     private var flipShadowPercent = 100 // カールの影の濃さ（0〜200）
     private var flipDurationMs = 430 // 自動めくりアニメーション時間（150〜900）
+    private var bgColorKey = "white" // 背景色
+    private var fontFamilyKey = "" // フォント
     private var letterSpacingPercent = 3 // 字間（文字サイズに対する%、-5〜20）
     private var lineHeightPercent = 190 // 行幅（%、120〜260）
     private var marginTop = 16
@@ -172,6 +177,8 @@ class MainActivity : Activity() {
         flipDurationMs = prefs.getInt(Prefs.FLIP_DURATION_MS, 430).coerceIn(150, 900)
         // 余白は設定画面のステッパー範囲（0〜64px）にクランプする
         // （範囲外の保存値・復元値でも本文エリアが破綻しないように）。
+        bgColorKey = prefs.getString(Prefs.BG_COLOR, "white") ?: "white"
+        fontFamilyKey = prefs.getString(Prefs.FONT_FAMILY, "") ?: ""
         letterSpacingPercent = prefs.getInt(Prefs.LETTER_SPACING, 3).coerceIn(-5, 20)
         lineHeightPercent = prefs.getInt(Prefs.LINE_HEIGHT, 190).coerceIn(120, 260)
         marginTop = prefs.getInt(Prefs.MARGIN_TOP, 16).coerceIn(0, 64)
@@ -332,6 +339,25 @@ class MainActivity : Activity() {
         flipView.visibility = View.GONE
         (webView.parent.parent as FrameLayout).addView(flipView, FrameLayout.LayoutParams(1, 1))
         webView.webViewClient = object : WebViewClient() {
+            // 端末フォント配信用の自前URLだけに応答する。広告など
+            // サイトのリクエストには一切触らない。
+            override fun shouldInterceptRequest(
+                view: WebView?, request: WebResourceRequest?
+            ): WebResourceResponse? {
+                val url = request?.url ?: return null
+                if (url.host != "tateyomi-font.local") return null
+                val path = fontFamilyKey.removePrefix("file:")
+                val file = File(path)
+                if (!fontFamilyKey.startsWith("file:") || !file.isFile) {
+                    return WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, null)
+                }
+                return try {
+                    WebResourceResponse("font/ttf", null, FileInputStream(file))
+                } catch (e: Exception) {
+                    null
+                }
+            }
+
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                 hideProgressPanel()
                 if (url != null) {
@@ -849,11 +875,29 @@ class MainActivity : Activity() {
     // 縦書きの適用
     // ================================================================
 
+    private fun bgColorCss(): String = when (bgColorKey) {
+        "cream" -> "#f7f0dd"
+        "green" -> "#e6f2e4"
+        "blue" -> "#e3edf7"
+        "dark" -> "#121212"
+        else -> "#ffffff"
+    }
+
+    private fun textColorCss(): String = if (bgColorKey == "dark") "#e8e8e8" else "#1c1b1f"
+
+    private fun fontFamilyCss(): String = when {
+        fontFamilyKey.startsWith("file:") -> "'TateYomiUserFont', serif"
+        fontFamilyKey == "serif" -> "serif"
+        fontFamilyKey == "sans-serif" -> "sans-serif"
+        else -> "inherit"
+    }
+
     /** 現在の設定値で [TateYomiJs.enable] をページに注入する。 */
     private fun applyVertical() {
         webView.evaluateJavascript(
             TateYomiJs.enable(
                 fontSizePx, lineHeightPercent / 100.0, letterSpacingPercent / 100.0,
+                bgColorCss(), textColorCss(), fontFamilyCss(), fontFamilyKey.startsWith("file:"),
                 nIncTitle, nIncMaegaki, nIncAtogaki,
                 hIncTitle, hIncMaegaki, hIncAtogaki,
                 pageMode, flipAnim, swipeRightNext,

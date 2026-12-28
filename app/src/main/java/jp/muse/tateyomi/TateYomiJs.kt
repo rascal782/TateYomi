@@ -62,6 +62,12 @@ object TateYomiJs {
         lineHeight: Double = 1.9,
         // 字間（em単位、0.03=従来通り）。設定画面で調節できる。
         letterSpacingEm: Double = 0.03,
+        // 背景色・文字色・フォント（設定画面で選ぶ）。useUserFont のときは
+        // 端末フォントをアプリ側の配信URLから @font-face で読み込む。
+        bgColorCss: String = "#ffffff",
+        textColorCss: String = "#1c1b1f",
+        fontFamilyCss: String = "inherit",
+        useUserFont: Boolean = false,
         nTitle: Boolean = false,
         nMaegaki: Boolean = false,
         nAtogaki: Boolean = false,
@@ -114,6 +120,7 @@ object TateYomiJs {
       var style = document.createElement('style');
       style.id = 'tateyomi-style';
       style.textContent = `
+        ${if (useUserFont) "@font-face { font-family: 'TateYomiUserFont'; src: url('https://tateyomi-font.local/font'); }" else ""}
         .tateyomi-main {
           writing-mode: vertical-rl !important;
           text-orientation: mixed !important;
@@ -124,7 +131,11 @@ object TateYomiJs {
           max-height: calc(100vh - 24px) !important;
           overflow-x: auto !important;
           overflow-y: hidden !important;
-          background: #fff !important;
+          background: ${bgColorCss} !important;
+          color: ${textColorCss} !important;
+          font-family: ${fontFamilyCss} !important;
+          --tateyomi-bg: ${bgColorCss};
+          --tateyomi-text: ${textColorCss};
           font-size: ${fontSizePx}px !important;
           line-height: ${lineHeight} !important;
           letter-spacing: ${letterSpacingEm}em !important;
@@ -2026,11 +2037,11 @@ object TateYomiJs {
         // 脚注シート（.tateyomi-footnote-pop）は本文だけモードでも出す。
         + 'body.tateyomi-reader-on>*:not(.tateyomi-main):not(.tateyomi-footnote-pop):not(script):not(style){display:none !important}'
         + 'html.tateyomi-reader-on>*:not(head):not(body){display:none !important}'
-        + 'html,body{overflow:hidden !important;height:100% !important;margin:0 !important;padding:0 !important;background:#fff !important}'
+        + 'html,body{overflow:hidden !important;height:100% !important;margin:0 !important;padding:0 !important;background:var(--tateyomi-bg,#fff) !important}'
         + '.tateyomi-main{position:fixed !important;'
         + 'top:' + M.t + 'px !important;right:' + M.r + 'px !important;bottom:' + M.b + 'px !important;left:' + M.l + 'px !important;'
         + 'width:auto !important;height:auto !important;max-height:none !important;padding:0 !important;'
-        + 'overflow-x:auto !important;overflow-y:hidden !important;background:#fff !important;z-index:2147483647 !important}'
+        + 'overflow-x:auto !important;overflow-y:hidden !important;background:var(--tateyomi-bg,#fff) !important;color:var(--tateyomi-text,#1c1b1f) !important;z-index:2147483647 !important}'
         // 前へ／次へは横に2列並べず、1列の中で上下に分ける
         // （縦書きでは flex-direction:row の主軸が上下方向になる）。
         + '.tateyomi-nav{display:flex !important;flex-direction:row !important;height:100% !important}'
