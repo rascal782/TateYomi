@@ -232,7 +232,12 @@
         <TextView
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
-            android:text="小説家になろう用" android:textSize="13sp" android:textStyle="bold" android:textColor="@color/m3_primary" />
+            android:id="@+id/narouSectionHeader"
+            android:paddingTop="8dp" android:paddingBottom="8dp"
+            android:text="▸ 小説家になろう用" android:textSize="13sp" android:textStyle="bold" android:textColor="@color/m3_primary" />
+        <LinearLayout android:id="@+id/narouSectionBody"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:visibility="gone">
         <Switch android:id="@+id/switchNarouTitle"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:paddingTop="14dp" android:paddingBottom="14dp"
@@ -251,10 +256,17 @@
             android:text="あとがきを縦書きに含める" android:textSize="15sp" android:textColor="@color/m3_on_surface"
             android:thumbTint="@color/switch_thumb_tint" android:trackTint="@color/switch_track_tint" />
 
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
-            android:text="ハーメルン用" android:textSize="13sp" android:textStyle="bold" android:textColor="@color/m3_primary" />
+            android:id="@+id/hamelnSectionHeader"
+            android:paddingTop="8dp" android:paddingBottom="8dp"
+            android:text="▸ ハーメルン用" android:textSize="13sp" android:textStyle="bold" android:textColor="@color/m3_primary" />
+        <LinearLayout android:id="@+id/hamelnSectionBody"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:visibility="gone">
         <Switch android:id="@+id/switchHamelnTitle"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:paddingTop="14dp" android:paddingBottom="14dp"
@@ -272,6 +284,8 @@
             android:paddingTop="14dp" android:paddingBottom="14dp"
             android:text="あとがきを縦書きに含める" android:textSize="15sp" android:textColor="@color/m3_on_surface"
             android:thumbTint="@color/switch_thumb_tint" android:trackTint="@color/switch_track_tint" />
+
+        </LinearLayout>
 
         <TextView
             android:layout_width="match_parent" android:layout_height="wrap_content"

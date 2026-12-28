@@ -64,6 +64,10 @@ class SettingsActivity : Activity() {
         bindMargin(R.id.marginLeftMinus, R.id.marginLeftPlus, R.id.marginLeftValue, Prefs.MARGIN_LEFT, 12, prefs)
         bindMargin(R.id.marginRightMinus, R.id.marginRightPlus, R.id.marginRightValue, Prefs.MARGIN_RIGHT, 12, prefs)
 
+        // サイト別設定は見出しタップで折り畳み（最初は畳んだ状態）
+        bindCollapsible(R.id.narouSectionHeader, R.id.narouSectionBody, "小説家になろう用")
+        bindCollapsible(R.id.hamelnSectionHeader, R.id.hamelnSectionBody, "ハーメルン用")
+
         // サイト別: 各話タイトル／前書き／あとがきを縦書きに含めるか
         bind(findViewById(R.id.switchNarouTitle), Prefs.NAROU_INC_TITLE, prefs)
         bind(findViewById(R.id.switchNarouMaegaki), Prefs.NAROU_INC_MAEGAKI, prefs)
@@ -404,6 +408,17 @@ class SettingsActivity : Activity() {
             show()
         }
         return ::show
+    }
+
+    /** 見出しタップで中身を開閉する折り畳みセクション。 */
+    private fun bindCollapsible(headerId: Int, bodyId: Int, title: String) {
+        val header = findViewById<TextView>(headerId)
+        val body = findViewById<android.view.View>(bodyId)
+        header.setOnClickListener {
+            val open = body.visibility != android.view.View.VISIBLE
+            body.visibility = if (open) android.view.View.VISIBLE else android.view.View.GONE
+            header.text = (if (open) "▾ " else "▸ ") + title
+        }
     }
 
     /** スイッチ1個と設定キー1個の結び付け（読み込み＋変更時の保存）。 */
