@@ -1977,7 +1977,7 @@ object TateYomiJs {
       // 文字・title・aria-label・alt・class・id・href まで見る。
       function findBookmarkEl(){
         var best = null, bestScore = 0;
-        document.querySelectorAll('a, button, input, [role="button"], [onclick]').forEach(function(el){
+        document.querySelectorAll('a, button, input, div, span, li, [role="button"], [onclick]').forEach(function(el){
           if (target.contains(el)) return;
           if (el.closest && el.closest('.tateyomi-nav')) return;
           var text = ((el.textContent || '') + ' ' + (el.value || '')).trim();
@@ -1992,6 +1992,11 @@ object TateYomiJs {
           else if (/しおり|ブックマーク/.test(text) && text.length <= 20) score = 80;
           else if (/しおり|ブックマーク/.test(attrs + ' ' + imgAlt)) score = 60;
           else if (/siori|shiori|bookmark/i.test(attrs)) score = 40;
+          // div/span のラベル自体が一致した場合は、押せる親要素を優先する
+          if (score > 0 && el.closest) {
+            var clickable = el.closest('a, button, [role="button"], [onclick]');
+            if (clickable && !target.contains(clickable)) el = clickable;
+          }
           if (score > bestScore) { bestScore = score; best = el; }
         });
         return best;
@@ -2001,6 +2006,11 @@ object TateYomiJs {
         var nav = document.createElement('div');
         nav.className = 'tateyomi-nav';
         if (prevHref) { var p = document.createElement('a'); p.href = prevHref; p.textContent = '前へ'; p.className = 'tateyomi-nav-btn'; nav.appendChild(p); }
+        // なろうは自動栞なので、しおりボタンはハーメルンだけに出す
+        if (location.hostname.indexOf('syosetu.org') < 0) {
+          if (nextHref) { var n2 = document.createElement('a'); n2.href = nextHref; n2.textContent = '次へ'; n2.className = 'tateyomi-nav-btn'; nav.appendChild(n2); }
+          return nav;
+        }
         var b = document.createElement('a');
         b.href = '#';
         b.textContent = 'しおりを追加';
