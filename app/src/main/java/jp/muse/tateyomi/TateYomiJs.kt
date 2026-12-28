@@ -1959,11 +1959,36 @@ object TateYomiJs {
       document.body.appendChild(target);
       // Add prev/next buttons at the very beginning (right side in vertical
       // writing) and at the very end (left side) of the body text.
+      // サイト側のしおり／ブックマーク追加要素を探しておく。本文だけ
+      // モードではサイト側UIが隠れるので、前へ／次への間に置いた
+      // ボタンからその要素を押して、サイトの機能でしおりを挟む。
+      var bookmarkEl = null;
+      document.querySelectorAll('a, button, input[type="button"], input[type="submit"]').forEach(function(el){
+        if (bookmarkEl || target.contains(el)) return;
+        var t = ((el.textContent || '') + ' ' + (el.value || '')).trim();
+        if (t.indexOf('しおりを挟む') >= 0 || t.indexOf('しおりを挿む') >= 0
+            || t.indexOf('しおりを追加') >= 0 || t.indexOf('ブックマークに追加') >= 0) {
+          bookmarkEl = el;
+        }
+      });
       function makeNav(){
-        if (!prevHref && !nextHref) return null;
+        if (!prevHref && !nextHref && !bookmarkEl) return null;
         var nav = document.createElement('div');
         nav.className = 'tateyomi-nav';
         if (prevHref) { var p = document.createElement('a'); p.href = prevHref; p.textContent = '前へ'; p.className = 'tateyomi-nav-btn'; nav.appendChild(p); }
+        if (bookmarkEl) {
+          var b = document.createElement('a');
+          b.href = '#';
+          b.textContent = 'しおりを追加';
+          b.className = 'tateyomi-nav-btn tateyomi-bookmark-btn';
+          b.addEventListener('click', function(ev){
+            ev.preventDefault();
+            ev.stopPropagation();
+            try { bookmarkEl.click(); } catch (e) {}
+            b.textContent = 'しおりを追加しました';
+          });
+          nav.appendChild(b);
+        }
         if (nextHref) { var n = document.createElement('a'); n.href = nextHref; n.textContent = '次へ'; n.className = 'tateyomi-nav-btn'; nav.appendChild(n); }
         return nav;
       }
