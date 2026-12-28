@@ -1973,33 +1973,51 @@ object TateYomiJs {
       // サイト側のしおり／ブックマーク追加要素を探しておく。本文だけ
       // モードではサイト側UIが隠れるので、前へ／次への間に置いた
       // ボタンからその要素を押して、サイトの機能でしおりを挟む。
-      var bookmarkEl = null;
-      document.querySelectorAll('a, button, input[type="button"], input[type="submit"]').forEach(function(el){
-        if (bookmarkEl || target.contains(el)) return;
-        var t = ((el.textContent || '') + ' ' + (el.value || '')).trim();
-        if (t.indexOf('しおりを挟む') >= 0 || t.indexOf('しおりを挿む') >= 0
-            || t.indexOf('しおりを追加') >= 0 || t.indexOf('ブックマークに追加') >= 0) {
-          bookmarkEl = el;
-        }
-      });
+      // スマホ表示ではアイコンだけ（文字なし）のことがあるので、
+      // 文字・title・aria-label・alt・class・id・href まで見る。
+      function findBookmarkEl(){
+        var best = null, bestScore = 0;
+        document.querySelectorAll('a, button, input, [role="button"], [onclick]').forEach(function(el){
+          if (target.contains(el)) return;
+          if (el.closest && el.closest('.tateyomi-nav')) return;
+          var text = ((el.textContent || '') + ' ' + (el.value || '')).trim();
+          var attrs = [el.title || '', el.getAttribute('aria-label') || '',
+                       el.getAttribute('alt') || '', el.className || '', el.id || '',
+                       el.href || el.getAttribute('href') || ''].join(' ');
+          var imgAlt = '';
+          var img = el.querySelector ? el.querySelector('img') : null;
+          if (img) imgAlt = (img.alt || '') + ' ' + (img.title || '');
+          var score = 0;
+          if (/しおりを挟む|しおりを挿む|しおりを追加|ブックマークに追加/.test(text)) score = 100;
+          else if (/しおり|ブックマーク/.test(text) && text.length <= 20) score = 80;
+          else if (/しおり|ブックマーク/.test(attrs + ' ' + imgAlt)) score = 60;
+          else if (/siori|shiori|bookmark/i.test(attrs)) score = 40;
+          if (score > bestScore) { bestScore = score; best = el; }
+        });
+        return best;
+      }
       function makeNav(){
-        if (!prevHref && !nextHref && !bookmarkEl) return null;
+        if (!prevHref && !nextHref) return null;
         var nav = document.createElement('div');
         nav.className = 'tateyomi-nav';
         if (prevHref) { var p = document.createElement('a'); p.href = prevHref; p.textContent = '前へ'; p.className = 'tateyomi-nav-btn'; nav.appendChild(p); }
-        if (bookmarkEl) {
-          var b = document.createElement('a');
-          b.href = '#';
-          b.textContent = 'しおりを追加';
-          b.className = 'tateyomi-nav-btn tateyomi-bookmark-btn';
-          b.addEventListener('click', function(ev){
-            ev.preventDefault();
-            ev.stopPropagation();
-            try { bookmarkEl.click(); } catch (e) {}
+        var b = document.createElement('a');
+        b.href = '#';
+        b.textContent = 'しおりを追加';
+        b.className = 'tateyomi-nav-btn tateyomi-bookmark-btn';
+        b.addEventListener('click', function(ev){
+          ev.preventDefault();
+          ev.stopPropagation();
+          // 押した時点で探し直す（サイトのJSが後から要素を作る場合がある）
+          var el = findBookmarkEl();
+          if (el) {
+            try { el.click(); } catch (e) {}
             b.textContent = 'しおりを追加しました';
-          });
-          nav.appendChild(b);
-        }
+          } else {
+            b.textContent = 'サイトのしおりが見つかりません';
+          }
+        });
+        nav.appendChild(b);
         if (nextHref) { var n = document.createElement('a'); n.href = nextHref; n.textContent = '次へ'; n.className = 'tateyomi-nav-btn'; nav.appendChild(n); }
         return nav;
       }
