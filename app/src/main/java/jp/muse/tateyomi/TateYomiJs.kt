@@ -1976,6 +1976,10 @@ object TateYomiJs {
       // スマホ表示ではアイコンだけ（文字なし）のことがあるので、
       // 文字・title・aria-label・alt・class・id・href まで見る。
       function findBookmarkEl(){
+        // ハーメルンのしおりは href="javascript:siori_form.submit()" の
+        // フォーム送信リンク（実サイト確認 2026-12-28）。まずこれを探す。
+        var direct = document.querySelector('a[href="javascript:siori_form.submit()"]');
+        if (direct && !target.contains(direct)) return direct;
         var best = null, bestScore = 0;
         document.querySelectorAll('a, button, input, div, span, li, [role="button"], [onclick]').forEach(function(el){
           if (target.contains(el)) return;
