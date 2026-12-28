@@ -1,0 +1,12 @@
+# 署名鍵とパスワードは絶対に入れない
+*.keystore
+*.jks
+*.pass
+# ビルド生成物
+build/
+app/build/
+.gradle/
+*.apk
+*.aab
+# ローカル設定
+local.properties

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/m3_surface">
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+        <LinearLayout android:id="@+id/headerBar"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@color/m3_surface_container"
+            android:paddingLeft="12dp" android:paddingRight="12dp"
+            android:paddingTop="10dp" android:paddingBottom="12dp">
+            <LinearLayout android:id="@+id/urlBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <Button android:id="@+id/menuButton"
+                    android:layout_width="48dp" android:layout_height="48dp" android:layout_marginEnd="8dp"
+                    android:background="@drawable/btn_tonal" android:minWidth="0dp" android:padding="0dp"
+                    android:textColor="@color/m3_on_tonal" android:textSize="18sp" android:singleLine="true"
+                    android:text="☰" android:visibility="gone" />
+                <EditText android:id="@+id/urlEdit"
+                    android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
+                    android:background="@drawable/bg_url_field"
+                    android:paddingLeft="16dp" android:paddingRight="16dp"
+                    android:textSize="14sp" android:textColor="@color/m3_on_surface"
+                    android:textColorHint="@color/m3_on_surface_variant"
+                    android:hint="@string/url_hint" android:imeOptions="actionGo" android:inputType="textUri" android:maxLines="1" android:singleLine="true"
+                    android:focusable="false" android:focusableInTouchMode="false" />
+                <Button android:id="@+id/goButton"
+                    android:layout_width="wrap_content" android:layout_height="48dp" android:layout_marginStart="8dp"
+                    android:background="@drawable/btn_primary"
+                    android:minWidth="0dp" android:paddingLeft="22dp" android:paddingRight="22dp"
+                    android:textColor="@color/m3_on_primary" android:textSize="14sp"
+                    android:singleLine="true" android:text="@string/go" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/controlsBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <LinearLayout android:id="@+id/toolBar" android:layout_width="match_parent" android:layout_height="44dp" android:layout_marginTop="10dp" android:orientation="horizontal">
+                <Button android:id="@+id/backButton" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp"
+                    android:background="@drawable/btn_tonal" android:minWidth="0dp" android:paddingLeft="0dp" android:paddingRight="0dp"
+                    android:textColor="@color/m3_on_tonal" android:textSize="17sp" android:singleLine="true" android:text="←" />
+                <Button android:id="@+id/forwardButton" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:layout_marginStart="6dp"
+                    android:background="@drawable/btn_tonal" android:minWidth="0dp" android:paddingLeft="0dp" android:paddingRight="0dp"
+                    android:textColor="@color/m3_on_tonal" android:textSize="17sp" android:singleLine="true" android:text="→" />
+                <Button android:id="@+id/reloadButton" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:layout_marginStart="6dp"
+                    android:background="@drawable/btn_tonal" android:minWidth="0dp" android:paddingLeft="0dp" android:paddingRight="0dp"
+                    android:textColor="@color/m3_on_tonal" android:textSize="17sp" android:singleLine="true" android:text="↻" />
+                <Button android:id="@+id/fontMinus" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:layout_marginStart="6dp"
+                    android:background="@drawable/btn_tonal" android:minWidth="0dp" android:paddingLeft="0dp" android:paddingRight="0dp"
+                    android:textColor="@color/m3_on_tonal" android:textSize="14sp" android:singleLine="true" android:text="A-" />
+                <Button android:id="@+id/fontPlus" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:layout_marginStart="6dp"
+                    android:background="@drawable/btn_tonal" android:minWidth="0dp" android:paddingLeft="0dp" android:paddingRight="0dp"
+                    android:textColor="@color/m3_on_tonal" android:textSize="14sp" android:singleLine="true" android:text="A+" />
+                <Button android:id="@+id/settingsButton" android:layout_width="0dp" android:layout_weight="1" android:layout_height="44dp" android:layout_marginStart="6dp"
+                    android:background="@drawable/btn_tonal" android:minWidth="0dp" android:paddingLeft="0dp" android:paddingRight="0dp"
+                    android:textColor="@color/m3_on_tonal" android:textSize="16sp" android:singleLine="true" android:text="⚙" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/toolBar2" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="8dp" android:orientation="horizontal">
+                <LinearLayout android:layout_width="0dp" android:layout_weight="1.4" android:layout_height="48dp"
+                    android:background="@drawable/btn_tonal" android:gravity="center" android:orientation="horizontal"
+                    android:paddingLeft="14dp" android:paddingRight="10dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="@string/vertical" android:textSize="13sp" android:textColor="@color/m3_on_tonal" android:singleLine="true" />
+                    <Switch android:id="@+id/verticalToggle"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp" android:padding="0dp"
+                        android:checked="false"
+                        android:thumbTint="@color/switch_thumb_tint" android:trackTint="@color/switch_track_tint" />
+                </LinearLayout>
+                <Button android:id="@+id/fullscreenButton" android:layout_width="0dp" android:layout_weight="1.0" android:layout_height="48dp" android:layout_marginStart="6dp"
+                    android:background="@drawable/btn_tonal" android:minWidth="0dp" android:paddingLeft="0dp" android:paddingRight="0dp"
+                    android:textColor="@color/m3_on_tonal" android:textSize="13sp" android:singleLine="true" android:text="@string/fullscreen" />
+                <Button android:id="@+id/readerButton" android:layout_width="0dp" android:layout_weight="1.2" android:layout_height="48dp" android:layout_marginStart="6dp"
+                    android:background="@drawable/btn_tonal" android:minWidth="0dp" android:paddingLeft="0dp" android:paddingRight="0dp"
+                    android:textColor="@color/m3_on_tonal" android:textSize="13sp" android:singleLine="true" android:text="@string/reader_mode" />
+                <Button android:id="@+id/speechButton" android:layout_width="0dp" android:layout_weight="1.2" android:layout_height="48dp" android:layout_marginStart="6dp"
+                    android:background="@drawable/btn_tonal" android:minWidth="0dp" android:paddingLeft="0dp" android:paddingRight="0dp"
+                    android:textColor="@color/m3_on_tonal" android:textSize="13sp" android:singleLine="true" android:text="読み上げ" />
+            </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/m3_surface_variant" />
+        <WebView android:id="@+id/webView" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+    </LinearLayout>
+    <View android:id="@+id/drawerScrim" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="#66000000" android:visibility="gone" />
+    <LinearLayout android:id="@+id/sidebar"
+        android:layout_width="280dp" android:layout_height="match_parent" android:layout_gravity="start"
+        android:orientation="vertical" android:background="@color/m3_surface"
+        android:padding="16dp" android:elevation="8dp" android:visibility="gone">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:text="メニュー" android:textSize="16sp" android:textStyle="bold" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/drawerClose" android:layout_width="40dp" android:layout_height="40dp"
+                android:background="@drawable/btn_tonal" android:minWidth="0dp" android:padding="0dp"
+                android:textColor="@color/m3_on_tonal" android:textSize="15sp" android:singleLine="true" android:text="✕" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/sidebarSlot" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:layout_marginTop="4dp" />
+    </LinearLayout>
+    <!-- 読書位置スライダー（画面中央タップで表示・非表示）。
+         日本の本に合わせて右端が先頭、左へ進むほど後ろの位置になる。 -->
+    <LinearLayout android:id="@+id/progressPanel"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_gravity="bottom" android:orientation="vertical"
+        android:background="@color/m3_surface_container"
+        android:paddingLeft="20dp" android:paddingRight="20dp"
+        android:paddingTop="10dp" android:paddingBottom="14dp"
+        android:elevation="8dp" android:visibility="gone">
+        <TextView android:id="@+id/progressLabel"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center" android:textSize="14sp"
+            android:textColor="@color/m3_on_surface" android:singleLine="true" />
+        <SeekBar android:id="@+id/progressSeek"
+            android:layout_width="match_parent" android:layout_height="48dp"
+            android:max="1000" android:progress="1000"
+            android:progressTint="@color/m3_primary"
+            android:progressBackgroundTint="@color/m3_surface_variant"
+            android:thumbTint="@color/m3_primary" />
+    </LinearLayout>
+</FrameLayout>

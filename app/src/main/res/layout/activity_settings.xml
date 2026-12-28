@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/m3_surface">
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp">
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="設定" android:textSize="24sp" android:textColor="@color/m3_on_surface" />
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="縦書きに含めるもの（本文は常に対象です）。サイトごとに別々に設定できます。"
+            android:textSize="14sp" android:textColor="@color/m3_on_surface_variant" />
+
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="読み方" android:textSize="13sp" android:textStyle="bold" android:textColor="@color/m3_primary" />
+        <Switch android:id="@+id/switchPageMode"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingTop="14dp" android:paddingBottom="14dp"
+            android:text="ページめくりモード" android:textSize="15sp" android:textColor="@color/m3_on_surface"
+            android:thumbTint="@color/switch_thumb_tint" android:trackTint="@color/switch_track_tint" />
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="ONにすると、縦書きの本文エリアが1ページずつ送れるようになります。左側タップで次のページ、右側タップで前のページ。スライドの向きは下の設定で変更できます。通常モードでも本文だけモードでも使えます。"
+            android:textSize="13sp" android:textColor="@color/m3_on_surface_variant" />
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="14dp" android:background="@color/m3_surface_variant" />
+        <Switch android:id="@+id/switchVolumeKeys"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingTop="14dp" android:paddingBottom="14dp"
+            android:text="音量ボタンでページ送り" android:textSize="15sp" android:textColor="@color/m3_on_surface"
+            android:thumbTint="@color/switch_thumb_tint" android:trackTint="@color/switch_track_tint" />
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="本文を表示中（縦書きONか本文だけモード）は、音量上で前のページ、音量下で次のページに移動します。その間、音量ボタンでは音量を変えられません。"
+            android:textSize="13sp" android:textColor="@color/m3_on_surface_variant" />
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="14dp" android:background="@color/m3_surface_variant" />
+        <Switch android:id="@+id/switchFlipAnim"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingTop="14dp" android:paddingBottom="14dp"
+            android:text="ページめくりアニメーション" android:textSize="15sp" android:textColor="@color/m3_on_surface"
+            android:thumbTint="@color/switch_thumb_tint" android:trackTint="@color/switch_track_tint" />
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="ONにすると、ページ送りのときに本のページのようにめくれるアニメーションがかかります（タップ／スワイプ／音量ボタン共通）。OFFにすると今まで通りのスライド式になります。"
+            android:textSize="13sp" android:textColor="@color/m3_on_surface_variant" />
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="14dp" android:background="@color/m3_surface_variant" />
+        <Switch android:id="@+id/switchSwipeRightNext"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingTop="14dp" android:paddingBottom="14dp"
+            android:text="→スワイプで次のページ" android:textSize="15sp" android:textColor="@color/m3_on_surface"
+            android:thumbTint="@color/switch_thumb_tint" android:trackTint="@color/switch_track_tint" />
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="日本の本に合わせた向きです。ONだと右へスライドで次のページ、左へスライドで前のページ。OFFだと逆（左へスライドで次へ）になります。ページめくりモードのドラッグ／スワイプに効きます。タップと音量ボタンは変わりません。"
+            android:textSize="13sp" android:textColor="@color/m3_on_surface_variant" />
+
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="文字の間隔" android:textSize="13sp" android:textStyle="bold" android:textColor="@color/m3_primary" />
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingTop="6dp"
+            android:text="縦書き本文の字間と行幅を調節できます。デフォルトは字間3%・行幅1.90です。"
+            android:textSize="13sp" android:textColor="@color/m3_on_surface_variant" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="10dp" android:paddingBottom="10dp">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="字間" android:textSize="15sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/letterSpacingMinus" android:layout_width="44dp" android:layout_height="38dp" android:minWidth="0dp" android:padding="0dp" android:background="@drawable/btn_tonal" android:text="−" android:textSize="16sp" android:textColor="@color/m3_on_primary_container" />
+            <TextView android:id="@+id/letterSpacingValue" android:layout_width="64dp" android:layout_height="wrap_content" android:gravity="center" android:text="3%" android:textSize="14sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/letterSpacingPlus" android:layout_width="44dp" android:layout_height="38dp" android:minWidth="0dp" android:padding="0dp" android:background="@drawable/btn_tonal" android:text="＋" android:textSize="16sp" android:textColor="@color/m3_on_primary_container" />
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/m3_surface_variant" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="10dp" android:paddingBottom="10dp">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="行幅" android:textSize="15sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/lineHeightMinus" android:layout_width="44dp" android:layout_height="38dp" android:minWidth="0dp" android:padding="0dp" android:background="@drawable/btn_tonal" android:text="−" android:textSize="16sp" android:textColor="@color/m3_on_primary_container" />
+            <TextView android:id="@+id/lineHeightValue" android:layout_width="64dp" android:layout_height="wrap_content" android:gravity="center" android:text="1.90" android:textSize="14sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/lineHeightPlus" android:layout_width="44dp" android:layout_height="38dp" android:minWidth="0dp" android:padding="0dp" android:background="@drawable/btn_tonal" android:text="＋" android:textSize="16sp" android:textColor="@color/m3_on_primary_container" />
+        </LinearLayout>
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="字間は文字サイズに対する割合で、1%刻み（-5〜20%）。行幅は行と行の間隔で、0.05刻み（1.20〜2.60）です。設定画面から戻ると本文に反映されます。"
+            android:textSize="13sp" android:textColor="@color/m3_on_surface_variant" />
+
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="ページめくり調整" android:textSize="13sp" android:textStyle="bold" android:textColor="@color/m3_primary" />
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingTop="6dp"
+            android:text="ドラッグめくりとカールアニメーションの感触を調節できます。デフォルトは感度1.0×・確定しきい値25%・傾き1.0×・影1.0×・速さ430msです。"
+            android:textSize="13sp" android:textColor="@color/m3_on_surface_variant" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="10dp" android:paddingBottom="10dp">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="ドラッグ感度" android:textSize="15sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/flipSensitivityMinus" android:layout_width="44dp" android:layout_height="38dp" android:minWidth="0dp" android:padding="0dp" android:background="@drawable/btn_tonal" android:text="−" android:textSize="16sp" android:textColor="@color/m3_on_primary_container" />
+            <TextView android:id="@+id/flipSensitivityValue" android:layout_width="64dp" android:layout_height="wrap_content" android:gravity="center" android:text="1.0×" android:textSize="14sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/flipSensitivityPlus" android:layout_width="44dp" android:layout_height="38dp" android:minWidth="0dp" android:padding="0dp" android:background="@drawable/btn_tonal" android:text="＋" android:textSize="16sp" android:textColor="@color/m3_on_primary_container" />
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/m3_surface_variant" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="10dp" android:paddingBottom="10dp">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="確定しきい値" android:textSize="15sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/flipCommitMinus" android:layout_width="44dp" android:layout_height="38dp" android:minWidth="0dp" android:padding="0dp" android:background="@drawable/btn_tonal" android:text="−" android:textSize="16sp" android:textColor="@color/m3_on_primary_container" />
+            <TextView android:id="@+id/flipCommitValue" android:layout_width="64dp" android:layout_height="wrap_content" android:gravity="center" android:text="25%" android:textSize="14sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/flipCommitPlus" android:layout_width="44dp" android:layout_height="38dp" android:minWidth="0dp" android:padding="0dp" android:background="@drawable/btn_tonal" android:text="＋" android:textSize="16sp" android:textColor="@color/m3_on_primary_container" />
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/m3_surface_variant" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="10dp" android:paddingBottom="10dp">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="カールの傾き" android:textSize="15sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/flipTiltMinus" android:layout_width="44dp" android:layout_height="38dp" android:minWidth="0dp" android:padding="0dp" android:background="@drawable/btn_tonal" android:text="−" android:textSize="16sp" android:textColor="@color/m3_on_primary_container" />
+            <TextView android:id="@+id/flipTiltValue" android:layout_width="64dp" android:layout_height="wrap_content" android:gravity="center" android:text="1.0×" android:textSize="14sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/flipTiltPlus" android:layout_width="44dp" android:layout_height="38dp" android:minWidth="0dp" android:padding="0dp" android:background="@drawable/btn_tonal" android:text="＋" android:textSize="16sp" android:textColor="@color/m3_on_primary_container" />
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/m3_surface_variant" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="10dp" android:paddingBottom="10dp">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="影の濃さ" android:textSize="15sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/flipShadowMinus" android:layout_width="44dp" android:layout_height="38dp" android:minWidth="0dp" android:padding="0dp" android:background="@drawable/btn_tonal" android:text="−" android:textSize="16sp" android:textColor="@color/m3_on_primary_container" />
+            <TextView android:id="@+id/flipShadowValue" android:layout_width="64dp" android:layout_height="wrap_content" android:gravity="center" android:text="1.0×" android:textSize="14sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/flipShadowPlus" android:layout_width="44dp" android:layout_height="38dp" android:minWidth="0dp" android:padding="0dp" android:background="@drawable/btn_tonal" android:text="＋" android:textSize="16sp" android:textColor="@color/m3_on_primary_container" />
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/m3_surface_variant" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="10dp" android:paddingBottom="10dp">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="アニメーションの速さ" android:textSize="15sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/flipDurationMinus" android:layout_width="44dp" android:layout_height="38dp" android:minWidth="0dp" android:padding="0dp" android:background="@drawable/btn_tonal" android:text="−" android:textSize="16sp" android:textColor="@color/m3_on_primary_container" />
+            <TextView android:id="@+id/flipDurationValue" android:layout_width="64dp" android:layout_height="wrap_content" android:gravity="center" android:text="430ms" android:textSize="14sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/flipDurationPlus" android:layout_width="44dp" android:layout_height="38dp" android:minWidth="0dp" android:padding="0dp" android:background="@drawable/btn_tonal" android:text="＋" android:textSize="16sp" android:textColor="@color/m3_on_primary_container" />
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/m3_surface_variant" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="10dp" android:paddingBottom="10dp">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="調整をデフォルトに戻す" android:textSize="15sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/flipResetButton" android:layout_width="wrap_content" android:layout_height="38dp" android:minWidth="0dp" android:paddingLeft="14dp" android:paddingRight="14dp" android:background="@drawable/btn_tonal" android:text="デフォルトに戻す" android:textSize="14sp" android:textColor="@color/m3_on_primary_container" android:singleLine="true" />
+        </LinearLayout>
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="感度を上げると短いドラッグでめくれます。確定しきい値は、指を離したときにめくり切るドラッグ距離（画面幅に対する割合）です。傾き0×で折り目はまっすぐ、影0×で影なしになります。速さはタップ／音量キーと、ドラッグを離した後のアニメーションに効きます。"
+            android:textSize="13sp" android:textColor="@color/m3_on_surface_variant" />
+
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="メニュー" android:textSize="13sp" android:textStyle="bold" android:textColor="@color/m3_primary" />
+        <Switch android:id="@+id/switchMenuSidebar"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingTop="14dp" android:paddingBottom="14dp"
+            android:text="メニューをサイドバーにする" android:textSize="15sp" android:textColor="@color/m3_on_surface"
+            android:thumbTint="@color/switch_thumb_tint" android:trackTint="@color/switch_track_tint" />
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="ONにすると、URL以外のボタン（戻る・進む・更新・文字サイズ・縦書き・全画面・本文だけ・読み上げ・設定）が左のサイドバーに移り、上のバーはURLだけになります。URL横の☰ボタンか、画面の左端から右へのスワイプで開けます。OFFでは今まで通り上に並びます。"
+            android:textSize="13sp" android:textColor="@color/m3_on_surface_variant" />
+
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="読み上げ" android:textSize="13sp" android:textStyle="bold" android:textColor="@color/m3_primary" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="10dp" android:paddingBottom="10dp">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="声（読み上げエンジン）" android:textSize="15sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/ttsEngineButton" android:layout_width="wrap_content" android:layout_height="38dp" android:minWidth="0dp" android:paddingLeft="14dp" android:paddingRight="14dp" android:background="@drawable/btn_tonal" android:text="デフォルト" android:textSize="14sp" android:textColor="@color/m3_on_primary_container" android:singleLine="true" />
+        </LinearLayout>
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="システム音声のほか、アプリ内蔵のVOICEVOXや、VOICEVOXの声を使った読み上げエンジンアプリを選んでその声で読めます。"
+            android:textSize="13sp" android:textColor="@color/m3_on_surface_variant" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="10dp" android:paddingBottom="10dp">
+            <TextView android:id="@+id/voicevoxCurrentVoice" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="今の声: 未選択" android:textSize="15sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/voicevoxButton" android:layout_width="wrap_content" android:layout_height="38dp" android:minWidth="0dp" android:paddingLeft="14dp" android:paddingRight="14dp" android:background="@drawable/btn_tonal" android:text="VOICEVOXの声" android:textSize="14sp" android:textColor="@color/m3_on_primary_container" android:singleLine="true" />
+        </LinearLayout>
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="VOICEVOXの声は同梱せず、辞書と音声モデルをダウンロードして使います。一覧から選んでください。"
+            android:textSize="13sp" android:textColor="@color/m3_on_surface_variant" />
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="14dp" android:background="@color/m3_surface_variant" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="10dp" android:paddingBottom="10dp">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="読み上げ速度" android:textSize="15sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/ttsRateMinus" android:layout_width="44dp" android:layout_height="38dp" android:minWidth="0dp" android:padding="0dp" android:background="@drawable/btn_tonal" android:text="−" android:textSize="16sp" android:textColor="@color/m3_on_primary_container" />
+            <TextView android:id="@+id/ttsRateValue" android:layout_width="64dp" android:layout_height="wrap_content" android:gravity="center" android:text="1.0×" android:textSize="14sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/ttsRatePlus" android:layout_width="44dp" android:layout_height="38dp" android:minWidth="0dp" android:padding="0dp" android:background="@drawable/btn_tonal" android:text="＋" android:textSize="16sp" android:textColor="@color/m3_on_primary_container" />
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/m3_surface_variant" />
+        <Switch android:id="@+id/switchTtsAutoNext"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingTop="14dp" android:paddingBottom="14dp"
+            android:text="読み終わったら自動で次の話へ" android:textSize="15sp" android:textColor="@color/m3_on_surface"
+            android:thumbTint="@color/switch_thumb_tint" android:trackTint="@color/switch_track_tint" />
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/m3_surface_variant" />
+        <Switch android:id="@+id/switchTtsFollow"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingTop="14dp" android:paddingBottom="14dp"
+            android:text="読み上げ位置に合わせてページをめくる" android:textSize="15sp" android:textColor="@color/m3_on_surface"
+            android:thumbTint="@color/switch_thumb_tint" android:trackTint="@color/switch_track_tint" />
+
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="余白（本文エリア）" android:textSize="13sp" android:textStyle="bold" android:textColor="@color/m3_primary" />
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingTop="6dp"
+            android:text="通常モードでは本文エリアの内側の余白、本文だけモードでは画面の端から本文エリア全体を内側に寄せる余白として効きます。ベゼルの狭い機種や曲面画面で、文字が端に張り付くのを避けられます。"
+            android:textSize="13sp" android:textColor="@color/m3_on_surface_variant" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="10dp" android:paddingBottom="10dp">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="上" android:textSize="15sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/marginTopMinus" android:layout_width="44dp" android:layout_height="38dp" android:minWidth="0dp" android:padding="0dp" android:background="@drawable/btn_tonal" android:text="−" android:textSize="16sp" android:textColor="@color/m3_on_primary_container" />
+            <TextView android:id="@+id/marginTopValue" android:layout_width="64dp" android:layout_height="wrap_content" android:gravity="center" android:text="16 px" android:textSize="14sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/marginTopPlus" android:layout_width="44dp" android:layout_height="38dp" android:minWidth="0dp" android:padding="0dp" android:background="@drawable/btn_tonal" android:text="＋" android:textSize="16sp" android:textColor="@color/m3_on_primary_container" />
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/m3_surface_variant" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="10dp" android:paddingBottom="10dp">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="下" android:textSize="15sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/marginBottomMinus" android:layout_width="44dp" android:layout_height="38dp" android:minWidth="0dp" android:padding="0dp" android:background="@drawable/btn_tonal" android:text="−" android:textSize="16sp" android:textColor="@color/m3_on_primary_container" />
+            <TextView android:id="@+id/marginBottomValue" android:layout_width="64dp" android:layout_height="wrap_content" android:gravity="center" android:text="16 px" android:textSize="14sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/marginBottomPlus" android:layout_width="44dp" android:layout_height="38dp" android:minWidth="0dp" android:padding="0dp" android:background="@drawable/btn_tonal" android:text="＋" android:textSize="16sp" android:textColor="@color/m3_on_primary_container" />
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/m3_surface_variant" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="10dp" android:paddingBottom="10dp">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="左（本文の終わり側）" android:textSize="15sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/marginLeftMinus" android:layout_width="44dp" android:layout_height="38dp" android:minWidth="0dp" android:padding="0dp" android:background="@drawable/btn_tonal" android:text="−" android:textSize="16sp" android:textColor="@color/m3_on_primary_container" />
+            <TextView android:id="@+id/marginLeftValue" android:layout_width="64dp" android:layout_height="wrap_content" android:gravity="center" android:text="12 px" android:textSize="14sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/marginLeftPlus" android:layout_width="44dp" android:layout_height="38dp" android:minWidth="0dp" android:padding="0dp" android:background="@drawable/btn_tonal" android:text="＋" android:textSize="16sp" android:textColor="@color/m3_on_primary_container" />
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/m3_surface_variant" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="10dp" android:paddingBottom="10dp">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="右（本文の始まり側）" android:textSize="15sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/marginRightMinus" android:layout_width="44dp" android:layout_height="38dp" android:minWidth="0dp" android:padding="0dp" android:background="@drawable/btn_tonal" android:text="−" android:textSize="16sp" android:textColor="@color/m3_on_primary_container" />
+            <TextView android:id="@+id/marginRightValue" android:layout_width="64dp" android:layout_height="wrap_content" android:gravity="center" android:text="12 px" android:textSize="14sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/marginRightPlus" android:layout_width="44dp" android:layout_height="38dp" android:minWidth="0dp" android:padding="0dp" android:background="@drawable/btn_tonal" android:text="＋" android:textSize="16sp" android:textColor="@color/m3_on_primary_container" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="小説家になろう用" android:textSize="13sp" android:textStyle="bold" android:textColor="@color/m3_primary" />
+        <Switch android:id="@+id/switchNarouTitle"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingTop="14dp" android:paddingBottom="14dp"
+            android:text="各話のタイトルを縦書きに含める" android:textSize="15sp" android:textColor="@color/m3_on_surface"
+            android:thumbTint="@color/switch_thumb_tint" android:trackTint="@color/switch_track_tint" />
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/m3_surface_variant" />
+        <Switch android:id="@+id/switchNarouMaegaki"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingTop="14dp" android:paddingBottom="14dp"
+            android:text="前書き（まえがき）を縦書きに含める" android:textSize="15sp" android:textColor="@color/m3_on_surface"
+            android:thumbTint="@color/switch_thumb_tint" android:trackTint="@color/switch_track_tint" />
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/m3_surface_variant" />
+        <Switch android:id="@+id/switchNarouAtogaki"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingTop="14dp" android:paddingBottom="14dp"
+            android:text="あとがきを縦書きに含める" android:textSize="15sp" android:textColor="@color/m3_on_surface"
+            android:thumbTint="@color/switch_thumb_tint" android:trackTint="@color/switch_track_tint" />
+
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="ハーメルン用" android:textSize="13sp" android:textStyle="bold" android:textColor="@color/m3_primary" />
+        <Switch android:id="@+id/switchHamelnTitle"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingTop="14dp" android:paddingBottom="14dp"
+            android:text="各話のタイトルを縦書きに含める" android:textSize="15sp" android:textColor="@color/m3_on_surface"
+            android:thumbTint="@color/switch_thumb_tint" android:trackTint="@color/switch_track_tint" />
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/m3_surface_variant" />
+        <Switch android:id="@+id/switchHamelnMaegaki"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingTop="14dp" android:paddingBottom="14dp"
+            android:text="前書き（まえがき）を縦書きに含める" android:textSize="15sp" android:textColor="@color/m3_on_surface"
+            android:thumbTint="@color/switch_thumb_tint" android:trackTint="@color/switch_track_tint" />
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/m3_surface_variant" />
+        <Switch android:id="@+id/switchHamelnAtogaki"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingTop="14dp" android:paddingBottom="14dp"
+            android:text="あとがきを縦書きに含める" android:textSize="15sp" android:textColor="@color/m3_on_surface"
+            android:thumbTint="@color/switch_thumb_tint" android:trackTint="@color/switch_track_tint" />
+
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="バックアップ" android:textSize="13sp" android:textStyle="bold" android:textColor="@color/m3_primary" />
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingTop="6dp"
+            android:text="設定・閲覧履歴・読書位置を1ファイルに保存（VOICEVOXの辞書・声は含まない）できます。機種変更や入れ直しの前にエクスポートしておくと、インポートで元に戻せます。"
+            android:textSize="13sp" android:textColor="@color/m3_on_surface_variant" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="10dp" android:paddingBottom="10dp">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="ファイルに保存" android:textSize="15sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/backupExportButton" android:layout_width="wrap_content" android:layout_height="38dp" android:minWidth="0dp" android:paddingLeft="14dp" android:paddingRight="14dp" android:background="@drawable/btn_tonal" android:text="エクスポート" android:textSize="14sp" android:textColor="@color/m3_on_primary_container" android:singleLine="true" />
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/m3_surface_variant" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="10dp" android:paddingBottom="10dp">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="ファイルから復元" android:textSize="15sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/backupImportButton" android:layout_width="wrap_content" android:layout_height="38dp" android:minWidth="0dp" android:paddingLeft="14dp" android:paddingRight="14dp" android:background="@drawable/btn_tonal" android:text="インポート" android:textSize="14sp" android:textColor="@color/m3_on_primary_container" android:singleLine="true" />
+        </LinearLayout>
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="インポートすると、今の設定・閲覧履歴・読書位置はファイルの内容で上書きされます。VOICEVOXの声を選んでいた場合も、辞書と声のダウンロードは改めて必要です。"
+            android:textSize="13sp" android:textColor="@color/m3_on_surface_variant" />
+
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="※含める設定にしたものは、本文の流れの先頭（タイトル・前書き）／末尾（あとがき）に組み込まれます。「本文だけ」モードでも表示されます。\n※設定画面から戻ると、その場で反映結果が表示されます。"
+            android:textSize="12sp" android:textColor="@color/m3_on_surface_variant" />
+    </LinearLayout>
+</ScrollView>

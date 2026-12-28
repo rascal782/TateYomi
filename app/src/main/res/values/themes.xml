@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.TateYomi" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">#6750A4</item>
+        <item name="android:colorAccent">#6750A4</item>
+        <item name="android:windowBackground">#FFFBFE</item>
+        <item name="android:statusBarColor">#F3EDF7</item>
+        <item name="android:navigationBarColor">#F3EDF7</item>
+    </style>
+</resources>

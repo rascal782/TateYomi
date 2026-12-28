@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">縦読み TateYomi</string>
+    <string name="url_hint">小説サイトのURLを貼り付け</string>
+    <string name="go">開く</string>
+    <string name="vertical">縦書き</string>
+    <string name="fullscreen">全画面</string>
+    <string name="reader_mode">本文だけ</string>
+</resources>

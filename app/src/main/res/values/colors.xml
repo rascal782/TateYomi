@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <!-- Material Design 3 baseline palette -->
+    <color name="m3_primary">#6750A4</color>
+    <color name="m3_primary_pressed">#513B8A</color>
+    <color name="m3_on_primary">#FFFFFF</color>
+    <color name="m3_primary_container">#EADDFF</color>
+    <color name="m3_on_primary_container">#21005D</color>
+    <color name="m3_tonal">#E8DEF8</color>
+    <color name="m3_tonal_pressed">#CFC3E8</color>
+    <color name="m3_on_tonal">#1D192B</color>
+    <color name="m3_surface">#FFFBFE</color>
+    <color name="m3_surface_container">#F3EDF7</color>
+    <color name="m3_surface_high">#ECE6F0</color>
+    <color name="m3_surface_variant">#E7E0EC</color>
+    <color name="m3_on_surface">#1C1B1F</color>
+    <color name="m3_on_surface_variant">#49454F</color>
+    <color name="m3_outline">#79747E</color>
+    <color name="m3_inverse_surface">#322F35</color>
+</resources>
