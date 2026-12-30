@@ -2020,6 +2020,15 @@ object TateYomiJs {
         });
         return best;
       }
+      // サイト側アイコンが「しおり済」表示かどうか
+      function siteBookmarkDone(){
+        var els = document.querySelectorAll('a, div, span, li');
+        for (var i = 0; i < els.length; i++) {
+          if (target.contains(els[i])) continue;
+          if ((els[i].textContent || '').trim() === 'しおり済') return true;
+        }
+        return false;
+      }
       function makeNav(){
         if (!prevHref && !nextHref) return null;
         var nav = document.createElement('div');
@@ -2035,7 +2044,7 @@ object TateYomiJs {
         }
         var b = document.createElement('a');
         b.href = '#';
-        b.textContent = 'しおりを追加';
+        b.textContent = siteBookmarkDone() ? 'しおり済み' : 'しおりを追加';
         b.className = 'tateyomi-nav-btn tateyomi-bookmark-btn';
         // 実際の送信は下の委譲ハンドラで行う。ページ分割方式では
         // ナビが複製されてページに入るため、要素に直接付けた
@@ -2049,6 +2058,9 @@ object TateYomiJs {
         return nav;
       }
       // しおりボタンの送信（委譲）。ページ分割で複製されたナビでも効く。
+      // フォーム送信だとページ全体が再読み込みされるので、fetch で
+      // 同じ内容を送り、ボタンの表示だけ切り替える。もう一度押すと
+      // サイト側と同じく解除になる想定。
       if (!window.__tateyomiBookmarkBound) {
         window.__tateyomiBookmarkBound = true;
         document.addEventListener('click', function(ev){
@@ -2057,22 +2069,42 @@ object TateYomiJs {
           if (!btn) return;
           ev.preventDefault();
           ev.stopPropagation();
+          if (btn.dataset.busy) return;
           var form = (document.forms && document.forms['siori_form']) ||
             document.querySelector('form[name="siori_form"]');
-          if (form) {
-            btn.textContent = 'しおりを追加しました';
-            try { form.submit(); } catch (e) {
-              btn.textContent = 'サイトのしおりが見つかりません';
-            }
+          if (!form) {
+            btn.textContent = 'サイトのしおりが見つかりません';
             return;
           }
-          var link = document.querySelector('a[href="javascript:siori_form.submit()"]');
-          if (link) {
-            btn.textContent = 'しおりを追加しました';
-            try { link.click(); } catch (e) {}
-          } else {
-            btn.textContent = 'サイトのしおりが見つかりません';
+          var wasDone = btn.textContent.indexOf('済') >= 0;
+          function setBookmarkLabel(text){
+            document.querySelectorAll('.tateyomi-bookmark-btn').forEach(function(el){
+              el.textContent = text;
+            });
           }
+          btn.dataset.busy = '1';
+          btn.textContent = '送信中…';
+          var action = form.getAttribute('action') || location.href;
+          fetch(action, {
+            method: (form.getAttribute('method') || 'POST').toUpperCase(),
+            body: new FormData(form),
+            credentials: 'same-origin'
+          }).then(function(res){
+            return res.text();
+          }).then(function(html){
+            // 応答HTMLに新しいフォームがあれば差し替える
+            // （トークン等が更新される場合に備える）
+            try {
+              var doc = new DOMParser().parseFromString(html, 'text/html');
+              var newForm = doc.querySelector('form[name="siori_form"]');
+              if (newForm) form.innerHTML = newForm.innerHTML;
+            } catch (e) {}
+            setBookmarkLabel(wasDone ? 'しおりを追加' : 'しおり済み');
+          }).catch(function(){
+            setBookmarkLabel(wasDone ? 'しおり済み' : 'しおりを追加');
+          }).then(function(){
+            delete btn.dataset.busy;
+          });
         }, true);
       }
       var navStart = makeNav(); if (navStart) target.insertBefore(navStart, target.firstChild);
