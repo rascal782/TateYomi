@@ -751,11 +751,22 @@ object TateYomiJs {
             return !!(pg && pg.textContent.length === 0 && pg.querySelector &&
               pg.querySelector('img.tateyomi-illustration'));
           }
+          // ページの文字数（本文だけモードの前へ／しおり／次へナビは除く）。
+          // ナビの文字数を含めると、しおり送信で再読み込みしたとき等に
+          // オフセットがナビ分ずれて1ページ戻ってしまう。
+          function pageTextLen(pg){
+            var len = pg.textContent.length;
+            if (pg.querySelectorAll) {
+              var navs = pg.querySelectorAll('.tateyomi-nav');
+              for (var i = 0; i < navs.length; i++) len -= navs[i].textContent.length;
+            }
+            return len;
+          }
           function currentPos(){
             if (paginated) {
               var off = 0;
               for (var i = 0; i < pageIndex && i < pages.length; i++) {
-                off += pages[i].textContent.length;
+                off += pageTextLen(pages[i]);
               }
               // 挿絵ページは文字数が0で、次の本文ページの先頭と
               // オフセットが同じになる。そのまま保存すると復元時に
@@ -784,7 +795,7 @@ object TateYomiJs {
             if (paginated) {
               var off = 0;
               for (var i = 0; i < pageIndex && i < pages.length; i++) {
-                off += pages[i].textContent.length;
+                off += pageTextLen(pages[i]);
               }
               var total = 0;
               for (var j = 0; j < savedChildren.length; j++) {
@@ -820,7 +831,7 @@ object TateYomiJs {
                 while (guard2++ < 10000) {
                   ensurePage(idx);
                   if (idx >= pages.length) { idx = pages.length - 1; break; }
-                  var len = pages[idx].textContent.length;
+                  var len = pageTextLen(pages[idx]);
                   if (illustRun && isIllustrationPage(pages[idx]) &&
                       acc <= off2 && off2 - acc <= 16) {
                     // 本文だけモードの前へ／次へボタンの文字数分だけ
@@ -2017,6 +2028,9 @@ object TateYomiJs {
         // なろうは自動栞なので、しおりボタンはハーメルンだけに出す
         if (location.hostname.indexOf('syosetu.org') < 0) {
           if (nextHref) { var n2 = document.createElement('a'); n2.href = nextHref; n2.textContent = '次へ'; n2.className = 'tateyomi-nav-btn'; nav.appendChild(n2); }
+          ['touchstart', 'touchmove', 'touchend'].forEach(function(type){
+            nav.addEventListener(type, function(ev){ ev.stopPropagation(); }, { passive: true });
+          });
           return nav;
         }
         var b = document.createElement('a');
@@ -2027,8 +2041,18 @@ object TateYomiJs {
           ev.preventDefault();
           ev.stopPropagation();
           // 押した時点で探し直す（サイトのJSが後から要素を作る場合がある）
-          var el = findBookmarkEl();
-          if (el) {
+          // リンクは javascript:siori_form.submit() なので、合成クリックに
+          // 頼らずフォームを直接送信する（WebViewでは合成クリックで
+          // javascript: リンクが実行されないことがある）。
+          var form = (document.forms && document.forms['siori_form']) ||
+            document.querySelector('form[name="siori_form"]');
+          var el = form ? null : findBookmarkEl();
+          if (form) {
+            b.textContent = 'しおりを追加しました';
+            try { form.submit(); } catch (e) {
+              b.textContent = 'サイトのしおりが見つかりません';
+            }
+          } else if (el) {
             try { el.click(); } catch (e) {}
             b.textContent = 'しおりを追加しました';
           } else {
@@ -2037,6 +2061,10 @@ object TateYomiJs {
         });
         nav.appendChild(b);
         if (nextHref) { var n = document.createElement('a'); n.href = nextHref; n.textContent = '次へ'; n.className = 'tateyomi-nav-btn'; nav.appendChild(n); }
+        // ナビ上のタップでページめくりが誤発動しないよう伝播を止める
+        ['touchstart', 'touchmove', 'touchend'].forEach(function(type){
+          nav.addEventListener(type, function(ev){ ev.stopPropagation(); }, { passive: true });
+        });
         return nav;
       }
       var navStart = makeNav(); if (navStart) target.insertBefore(navStart, target.firstChild);
