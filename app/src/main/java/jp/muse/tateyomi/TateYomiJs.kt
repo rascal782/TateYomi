@@ -2020,14 +2020,22 @@ object TateYomiJs {
         });
         return best;
       }
-      // サイト側アイコンが「しおり済」表示かどうか
-      function siteBookmarkDone(){
-        var els = document.querySelectorAll('a, div, span, li');
-        for (var i = 0; i < els.length; i++) {
-          if (target.contains(els[i])) continue;
-          if ((els[i].textContent || '').trim() === 'しおり済') return true;
+      // サイト側しおり要素の表示テキストをそのまま使う。
+      // 文言をこちらで持つと、サイト側の変更に追従できないため。
+      function siteBookmarkLabel(doc){
+        doc = doc || document;
+        var link = doc.querySelector('a[href="javascript:siori_form.submit()"]');
+        if (!link) return '';
+        var text = (link.textContent || '').trim();
+        if (text) return text;
+        // アイコン表示ではラベルがリンクの外（親や兄弟）にある
+        var scope = link.parentElement;
+        for (var depth = 0; scope && depth < 3; depth++) {
+          var t = (scope.textContent || '').trim();
+          if (t && t.length <= 20) return t;
+          scope = scope.parentElement;
         }
-        return false;
+        return '';
       }
       function makeNav(){
         if (!prevHref && !nextHref) return null;
@@ -2044,7 +2052,7 @@ object TateYomiJs {
         }
         var b = document.createElement('a');
         b.href = '#';
-        b.textContent = siteBookmarkDone() ? 'しおり済み' : 'しおりを追加';
+        b.textContent = siteBookmarkLabel() || 'しおり';
         b.className = 'tateyomi-nav-btn tateyomi-bookmark-btn';
         // 実際の送信は下の委譲ハンドラで行う。ページ分割方式では
         // ナビが複製されてページに入るため、要素に直接付けた
@@ -2076,14 +2084,14 @@ object TateYomiJs {
             btn.textContent = 'サイトのしおりが見つかりません';
             return;
           }
-          var wasDone = btn.textContent.indexOf('済') >= 0;
           function setBookmarkLabel(text){
+            if (!text) return;
             document.querySelectorAll('.tateyomi-bookmark-btn').forEach(function(el){
               el.textContent = text;
             });
           }
           btn.dataset.busy = '1';
-          btn.textContent = '送信中…';
+          btn.style.opacity = '0.5';
           var action = form.getAttribute('action') || location.href;
           fetch(action, {
             method: (form.getAttribute('method') || 'POST').toUpperCase(),
@@ -2098,12 +2106,12 @@ object TateYomiJs {
               var doc = new DOMParser().parseFromString(html, 'text/html');
               var newForm = doc.querySelector('form[name="siori_form"]');
               if (newForm) form.innerHTML = newForm.innerHTML;
+              setBookmarkLabel(siteBookmarkLabel(doc));
             } catch (e) {}
-            setBookmarkLabel(wasDone ? 'しおりを追加' : 'しおり済み');
           }).catch(function(){
-            setBookmarkLabel(wasDone ? 'しおり済み' : 'しおりを追加');
           }).then(function(){
             delete btn.dataset.busy;
+            btn.style.opacity = '';
           });
         }, true);
       }
