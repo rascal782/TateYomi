@@ -94,6 +94,9 @@
         </LinearLayout>
         <LinearLayout android:id="@+id/sidebarSlot" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical" android:layout_marginTop="4dp" />
+        <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+        <LinearLayout android:id="@+id/sidebarSettingsSlot" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" />
     </LinearLayout>
     <!-- 読書位置スライダー（画面中央タップで表示・非表示）。
          日本の本に合わせて右端が先頭、左へ進むほど後ろの位置になる。 -->

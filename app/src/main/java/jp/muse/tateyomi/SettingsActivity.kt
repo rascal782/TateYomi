@@ -518,7 +518,7 @@ class SettingsActivity : Activity() {
         val labels = mapOf(
             "back" to "← 戻る", "forward" to "→ 進む", "reload" to "↻ 更新",
             "fontMinus" to "A- 文字を小さく", "fontPlus" to "A+ 文字を大きく",
-            "settings" to "⚙ 設定", "vertical" to "縦書き",
+            "vertical" to "縦書き",
             "fullscreen" to "全画面", "reader" to "本文だけ", "speech" to "読み上げ"
         )
         fun order(): MutableList<String> {

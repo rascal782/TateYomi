@@ -61,7 +61,7 @@ class MainActivity : Activity() {
 
         // メニュータイルのキー（デフォルトの並び順）
         val MENU_TILE_KEYS = listOf(
-            "back", "forward", "reload", "fontMinus", "fontPlus", "settings",
+            "back", "forward", "reload", "fontMinus", "fontPlus",
             "vertical", "fullscreen", "reader", "speech"
         )
     }
@@ -1014,7 +1014,6 @@ class MainActivity : Activity() {
             "reload" -> R.id.reloadButton
             "fontMinus" -> R.id.fontMinus
             "fontPlus" -> R.id.fontPlus
-            "settings" -> R.id.settingsButton
             "vertical" -> R.id.verticalTile
             "fullscreen" -> R.id.fullscreenButton
             "reader" -> R.id.readerButton
@@ -1070,6 +1069,37 @@ class MainActivity : Activity() {
         }
     }
 
+    /**
+     * 設定ボタンは並び替え・非表示の対象にせず、固定の場所に置く。
+     * 非表示にできると設定画面へ二度と入れなくなるため。
+     * サイドバー方式ではサイドバーの一番下、ツールバー方式では
+     * URLバーの右端（開くボタンの右）。
+     */
+    private fun applySettingsButtonPlace() {
+        val btn = findViewById<Button>(R.id.settingsButton)
+        (btn.parent as? ViewGroup)?.removeView(btn)
+        if (menuSidebar) {
+            val slot = findViewById<LinearLayout>(R.id.sidebarSettingsSlot)
+            slot.addView(btn)
+            btn.layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(48)
+            )
+            btn.gravity = android.view.Gravity.CENTER_VERTICAL or android.view.Gravity.START
+            btn.setPadding(dp(16), 0, dp(8), 0)
+            btn.text = "⚙ 設定"
+        } else {
+            val urlBar = findViewById<LinearLayout>(R.id.urlBar)
+            urlBar.addView(btn)
+            btn.layoutParams = LinearLayout.LayoutParams(dp(48), dp(48)).apply {
+                marginStart = dp(8)
+            }
+            btn.gravity = android.view.Gravity.CENTER
+            btn.setPadding(0, 0, 0, 0)
+            btn.text = "⚙"
+        }
+        btn.visibility = View.VISIBLE
+    }
+
     private fun applyMenuStyle() {
         val controls = findViewById<LinearLayout>(R.id.controlsBar)
         val header = findViewById<LinearLayout>(R.id.headerBar)
@@ -1077,6 +1107,7 @@ class MainActivity : Activity() {
         val btn = findViewById<Button>(R.id.menuButton)
         applyMenuSide()
         applyMenuTiles()
+        applySettingsButtonPlace()
         if (menuSidebar) {
             if (controls.parent !== slot) {
                 (controls.parent as? ViewGroup)?.removeView(controls)
@@ -1121,7 +1152,7 @@ class MainActivity : Activity() {
             savedToolbarState = state
             savedToolbarTexts = listOf(
                 R.id.backButton, R.id.forwardButton, R.id.reloadButton,
-                R.id.fontMinus, R.id.fontPlus, R.id.settingsButton
+                R.id.fontMinus, R.id.fontPlus
             ).map { id -> findViewById<Button>(id).let { btn -> btn to btn.text } }
         }
         listOf(toolBar, toolBar2).forEach { bar ->
@@ -1146,7 +1177,6 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.reloadButton).text = "↻ 更新"
         findViewById<Button>(R.id.fontMinus).text = "A- 文字を小さく"
         findViewById<Button>(R.id.fontPlus).text = "A+ 文字を大きく"
-        findViewById<Button>(R.id.settingsButton).text = "⚙ 設定"
     }
 
     /** サイドバー用に組み替えたボタン群を、ツールバーの元のレイアウトへ戻す。 */
