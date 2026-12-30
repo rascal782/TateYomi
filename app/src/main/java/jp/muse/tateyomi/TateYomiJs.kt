@@ -2079,14 +2079,15 @@ object TateYomiJs {
           if (!btn) return;
           ev.preventDefault();
           ev.stopPropagation();
-          var form = (document.forms && document.forms['siori_form']) ||
-            document.querySelector('form[name="siori_form"]');
-          if (!form) {
+          // サイト側リンク自体を押す。済み状態でもう一度押すと
+          // 解除になるのはこの経路（実サイト確認 2026-12-30）。
+          // フォームを直接送信すると済み状態で一覧へ移動してしまう。
+          var link = document.querySelector('a[href="javascript:siori_form.submit()"]');
+          if (!link) {
             btn.textContent = 'サイトのしおりが見つかりません';
             return;
           }
-          if (form.requestSubmit) form.requestSubmit();
-          else form.submit();
+          link.click();
           var tries = 0;
           var timer = setInterval(function(){
             var label = siteBookmarkLabel();
