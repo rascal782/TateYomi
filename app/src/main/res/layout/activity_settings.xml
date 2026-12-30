@@ -159,8 +159,21 @@
             android:thumbTint="@color/switch_thumb_tint" android:trackTint="@color/switch_track_tint" />
         <TextView
             android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="ONにすると、URL以外のボタン（戻る・進む・更新・文字サイズ・縦書き・全画面・本文だけ・読み上げ・設定）が左のサイドバーに移り、上のバーはURLだけになります。URL横の☰ボタンか、画面の左端から右へのスワイプで開けます。OFFでは今まで通り上に並びます。"
+            android:text="ONにすると、URL以外のボタンがサイドバーに移り、上のバーはURLだけになります。URL横の☰ボタンか、画面の端からのスワイプで開けます。OFFでは今まで通り上に並びます。"
             android:textSize="13sp" android:textColor="@color/m3_on_surface_variant" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="10dp" android:paddingBottom="10dp">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="サイドバーの位置" android:textSize="15sp" android:textColor="@color/m3_on_surface" />
+            <Button android:id="@+id/menuSideButton" android:layout_width="wrap_content" android:layout_height="38dp" android:minWidth="0dp" android:paddingLeft="14dp" android:paddingRight="14dp" android:background="@drawable/btn_tonal" android:text="左" android:textSize="14sp" android:textColor="@color/m3_on_primary_container" android:singleLine="true" />
+        </LinearLayout>
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingTop="6dp"
+            android:text="メニューのタイルは、↑↓で順番を変えたり、スイッチで非表示にできます。ツールバー方式・サイドバー方式の両方に効きます。"
+            android:textSize="13sp" android:textColor="@color/m3_on_surface_variant" />
+        <LinearLayout android:id="@+id/menuTilesContainer"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" />
 
         <TextView
             android:layout_width="match_parent" android:layout_height="wrap_content"

@@ -15,6 +15,9 @@ object Prefs {
     // ---- 設定画面で変更するキー ----
     const val PAGE_MODE = "page_mode" // ページめくりモード
     const val MENU_SIDEBAR = "menu_sidebar" // メニューをサイドバーにする
+    const val MENU_SIDE = "menu_side" // サイドバーの左右（left/right）
+    const val MENU_TILES = "menu_tiles" // メニュータイルの並び順（カンマ区切り）
+    const val MENU_HIDDEN = "menu_hidden" // 非表示のメニュータイル（カンマ区切り）
     const val VOLUME_KEYS = "volume_keys" // 音量ボタンでページ送り（デフォルトON）
     const val FLIP_ANIM = "flip_anim" // ページめくりアニメーション（デフォルトON）
     const val SWIPE_RIGHT_NEXT = "swipe_right_next" // →スワイプで次のページ（デフォルトON、OFFは←で次へ）

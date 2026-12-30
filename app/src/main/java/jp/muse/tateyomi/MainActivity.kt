@@ -58,6 +58,12 @@ class MainActivity : Activity() {
     companion object {
         // 閲覧履歴画面（HistoryActivity）への遷移コード
         private const val REQUEST_HISTORY = 1001
+
+        // メニュータイルのキー（デフォルトの並び順）
+        val MENU_TILE_KEYS = listOf(
+            "back", "forward", "reload", "fontMinus", "fontPlus", "settings",
+            "vertical", "fullscreen", "reader", "speech"
+        )
     }
 
     // ================================================================
@@ -92,6 +98,9 @@ class MainActivity : Activity() {
     // 設定値（loadSettings で読み直す。キーは Prefs、デフォルト値もそちら側の慣例に従う）
     private var pageMode = false
     private var menuSidebar = false
+    private var menuRight = false // サイドバーを右に出す
+    private var menuTilesOrder: List<String> = MENU_TILE_KEYS
+    private var menuHidden: Set<String> = emptySet()
     private var volumePageKeys = true
     private var flipAnim = true
     private var swipeRightNext = true // →スワイプで次へ（日本の本の向き、デフォルトON）
@@ -167,6 +176,10 @@ class MainActivity : Activity() {
         nIncAtogaki = prefs.getBoolean(Prefs.NAROU_INC_ATOGAKI, false)
         pageMode = prefs.getBoolean(Prefs.PAGE_MODE, false)
         menuSidebar = prefs.getBoolean(Prefs.MENU_SIDEBAR, false)
+        menuRight = prefs.getString(Prefs.MENU_SIDE, "left") == "right"
+        menuTilesOrder = parseMenuTiles(prefs.getString(Prefs.MENU_TILES, null))
+        menuHidden = (prefs.getString(Prefs.MENU_HIDDEN, "") ?: "")
+            .split(",").filter { it.isNotEmpty() }.toSet()
         volumePageKeys = prefs.getBoolean(Prefs.VOLUME_KEYS, true)
         flipAnim = prefs.getBoolean(Prefs.FLIP_ANIM, true)
         swipeRightNext = prefs.getBoolean(Prefs.SWIPE_RIGHT_NEXT, true)
@@ -901,7 +914,7 @@ class MainActivity : Activity() {
                 nIncTitle, nIncMaegaki, nIncAtogaki,
                 hIncTitle, hIncMaegaki, hIncAtogaki,
                 pageMode, flipAnim, swipeRightNext,
-                flipSensitivityPercent, flipCommitPercent, menuSidebar,
+                flipSensitivityPercent, flipCommitPercent, menuSidebar, menuRight,
                 marginTop, marginRight, marginBottom, marginLeft,
                 // 初回適用・縦書きOFF→ON直後の位置復元用（形式は検証済み）
                 savedReadingPos(webView.url) ?: ""
@@ -988,11 +1001,82 @@ class MainActivity : Activity() {
      * sidebar. The block itself is reparented, so all listeners and
      * states (switch, reader-button highlight) carry over as-is.
      */
+    /** 保存された並び順を検証し、足りないタイルは末尾に補う。 */
+    private fun parseMenuTiles(raw: String?): List<String> {
+        val saved = (raw ?: "").split(",").filter { it in MENU_TILE_KEYS }.distinct()
+        return saved + MENU_TILE_KEYS.filter { it !in saved }
+    }
+
+    private fun tileView(key: String): View = findViewById(
+        when (key) {
+            "back" -> R.id.backButton
+            "forward" -> R.id.forwardButton
+            "reload" -> R.id.reloadButton
+            "fontMinus" -> R.id.fontMinus
+            "fontPlus" -> R.id.fontPlus
+            "settings" -> R.id.settingsButton
+            "vertical" -> R.id.verticalTile
+            "fullscreen" -> R.id.fullscreenButton
+            "reader" -> R.id.readerButton
+            else -> R.id.speechButton
+        }
+    )
+
+    /**
+     * タイルの並び順と表示／非表示を適用する。ツールバー方式では
+     * 見えているタイルを上段6個・下段残りに詰め直し、サイドバー
+     * 方式では縦並びの順序として効く（組み替えはこの後で行う）。
+     */
+    private fun applyMenuTiles() {
+        val toolBar = findViewById<LinearLayout>(R.id.toolBar)
+        val toolBar2 = findViewById<LinearLayout>(R.id.toolBar2)
+        val tiles = menuTilesOrder.map { it to tileView(it) }
+        tiles.forEach { (_, v) -> (v.parent as? ViewGroup)?.removeView(v) }
+        val visible = tiles.filter { (key, _) -> key !in menuHidden }
+        visible.forEachIndexed { index, (key, v) ->
+            v.visibility = View.VISIBLE
+            val bar = if (menuSidebar || index < 6) toolBar else toolBar2
+            bar.addView(v)
+            if (!menuSidebar) {
+                v.layoutParams = LinearLayout.LayoutParams(
+                    0, if (bar === toolBar) dp(44) else dp(48),
+                    if (key == "vertical") 1.4f else 1f
+                ).apply { if (bar.childCount > 1) marginStart = dp(6) }
+            }
+        }
+        tiles.filter { (key, _) -> key in menuHidden }.forEach { (_, v) ->
+            v.visibility = View.GONE
+            toolBar2.addView(v)
+        }
+        toolBar.visibility = if (visible.isEmpty()) View.GONE else View.VISIBLE
+        toolBar2.visibility =
+            if (!menuSidebar && visible.size > 6) View.VISIBLE else View.GONE
+        if (menuSidebar) toolBar2.visibility = View.GONE
+    }
+
+    /** サイドバーの左右と、☰ボタンの位置を適用する。 */
+    private fun applyMenuSide() {
+        val sidebar = findViewById<LinearLayout>(R.id.sidebar)
+        (sidebar.layoutParams as android.widget.FrameLayout.LayoutParams).gravity =
+            if (menuRight) android.view.Gravity.END else android.view.Gravity.START
+        sidebar.layoutParams = sidebar.layoutParams
+        val urlBar = findViewById<LinearLayout>(R.id.urlBar)
+        val btn = findViewById<Button>(R.id.menuButton)
+        (btn.parent as? ViewGroup)?.removeView(btn)
+        if (menuRight) urlBar.addView(btn) else urlBar.addView(btn, 0)
+        (btn.layoutParams as LinearLayout.LayoutParams).apply {
+            marginStart = if (menuRight) dp(8) else 0
+            marginEnd = if (menuRight) 0 else dp(8)
+        }
+    }
+
     private fun applyMenuStyle() {
         val controls = findViewById<LinearLayout>(R.id.controlsBar)
         val header = findViewById<LinearLayout>(R.id.headerBar)
         val slot = findViewById<LinearLayout>(R.id.sidebarSlot)
         val btn = findViewById<Button>(R.id.menuButton)
+        applyMenuSide()
+        applyMenuTiles()
         if (menuSidebar) {
             if (controls.parent !== slot) {
                 (controls.parent as? ViewGroup)?.removeView(controls)
@@ -1089,7 +1173,7 @@ class MainActivity : Activity() {
         sidebar.post {
             val w = sidebar.width.toFloat()
             if (w > 0) {
-                sidebar.translationX = -w
+                sidebar.translationX = if (menuRight) w else -w
                 sidebar.animate().translationX(0f).setDuration(200).start()
             }
             scrim.alpha = 0f
@@ -1104,7 +1188,7 @@ class MainActivity : Activity() {
         val scrim = findViewById<View>(R.id.drawerScrim)
         val w = sidebar.width.toFloat()
         if (w > 0) {
-            sidebar.animate().translationX(-w).setDuration(180).withEndAction {
+            sidebar.animate().translationX(if (menuRight) w else -w).setDuration(180).withEndAction {
                 sidebar.visibility = View.GONE
                 scrim.visibility = View.GONE
                 sidebar.translationX = 0f
@@ -1762,10 +1846,17 @@ class MainActivity : Activity() {
                     edgeDownX = ev.x; edgeDownY = ev.y; edgeFired = false
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    if (!edgeFired && edgeDownX in 0f..(32 * density)) {
+                    val screenW = resources.displayMetrics.widthPixels.toFloat()
+                    val atEdge = if (menuRight) {
+                        edgeDownX > screenW - 32 * density
+                    } else {
+                        edgeDownX in 0f..(32 * density)
+                    }
+                    if (!edgeFired && atEdge) {
                         val dx = ev.x - edgeDownX
                         val dy = Math.abs(ev.y - edgeDownY)
-                        if (dx > 44 * density && dy < 56 * density) {
+                        val toward = if (menuRight) -dx else dx
+                        if (toward > 44 * density && dy < 56 * density) {
                             edgeFired = true
                             openSidebar()
                             if (::webView.isInitialized) {
