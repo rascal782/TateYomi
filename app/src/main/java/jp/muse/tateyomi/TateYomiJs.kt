@@ -2093,11 +2093,17 @@ object TateYomiJs {
           btn.dataset.busy = '1';
           btn.style.opacity = '0.5';
           var action = form.getAttribute('action') || location.href;
-          fetch(action, {
-            method: (form.getAttribute('method') || 'POST').toUpperCase(),
-            body: new FormData(form),
-            credentials: 'same-origin'
-          }).then(function(res){
+          var method = (form.getAttribute('method') || 'GET').toUpperCase();
+          var options = { method: method, credentials: 'same-origin' };
+          if (method === 'GET') {
+            // GET フォームは fetch に body を付けられないので
+            // クエリ文字列にして送る（フォーム送信と同じ形）
+            var params = new URLSearchParams(new FormData(form)).toString();
+            if (params) action += (action.indexOf('?') >= 0 ? '&' : '?') + params;
+          } else {
+            options.body = new FormData(form);
+          }
+          fetch(action, options).then(function(res){
             return res.text();
           }).then(function(html){
             // 応答HTMLに新しいフォームがあれば差し替える
