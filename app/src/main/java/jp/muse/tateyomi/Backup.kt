@@ -65,6 +65,9 @@ object Backup {
         // boolean
         Prefs.PAGE_MODE to "boolean",
         Prefs.MENU_SIDEBAR to "boolean",
+        Prefs.MENU_SIDE to "string",
+        Prefs.MENU_TILES to "string",
+        Prefs.MENU_HIDDEN to "string",
         Prefs.VOLUME_KEYS to "boolean",
         Prefs.FLIP_ANIM to "boolean",
         Prefs.SWIPE_RIGHT_NEXT to "boolean",
