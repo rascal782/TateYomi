@@ -2041,23 +2041,36 @@ object TateYomiJs {
           ev.preventDefault();
           ev.stopPropagation();
           // 押した時点で探し直す（サイトのJSが後から要素を作る場合がある）
-          // リンクは javascript:siori_form.submit() なので、合成クリックに
-          // 頼らずフォームを直接送信する（WebViewでは合成クリックで
-          // javascript: リンクが実行されないことがある）。
+          // 診断: フォームとリンクの実物を確認する（原因特定後に外す）
           var form = (document.forms && document.forms['siori_form']) ||
             document.querySelector('form[name="siori_form"]');
-          var el = form ? null : findBookmarkEl();
+          var link = document.querySelector('a[href="javascript:siori_form.submit()"]');
+          var info = [];
+          info.push('form: ' + (form ? 'あり' : 'なし'));
           if (form) {
-            b.textContent = 'しおりを追加しました';
-            try { form.submit(); } catch (e) {
-              b.textContent = 'サイトのしおりが見つかりません';
+            info.push('action: ' + form.getAttribute('action'));
+            info.push('method: ' + form.getAttribute('method'));
+            info.push('onsubmit: ' + form.getAttribute('onsubmit'));
+            for (var i = 0; i < form.elements.length; i++) {
+              var f = form.elements[i];
+              info.push('field: ' + f.name + ' type=' + f.type +
+                ' value=' + String(f.value).substring(0, 40));
             }
-          } else if (el) {
-            try { el.click(); } catch (e) {}
-            b.textContent = 'しおりを追加しました';
-          } else {
-            b.textContent = 'サイトのしおりが見つかりません';
           }
+          info.push('link: ' + (link ? 'あり' : 'なし'));
+          if (link) {
+            info.push('link onclick: ' + link.getAttribute('onclick'));
+            info.push('link outer: ' + link.outerHTML.substring(0, 200));
+          }
+          info.push('forms count: ' + document.forms.length);
+          for (var j = 0; j < document.forms.length; j++) {
+            info.push('form[' + j + '] name=' + document.forms[j].name +
+              ' action=' + document.forms[j].getAttribute('action'));
+          }
+          if (window.TateYomiBridge && TateYomiBridge.onBookmarkDebug) {
+            TateYomiBridge.onBookmarkDebug(info.join('\n'));
+          }
+          b.textContent = '診断を表示しました';
         });
         nav.appendChild(b);
         if (nextHref) { var n = document.createElement('a'); n.href = nextHref; n.textContent = '次へ'; n.className = 'tateyomi-nav-btn'; nav.appendChild(n); }

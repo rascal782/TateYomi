@@ -1620,6 +1620,18 @@ class MainActivity : Activity() {
             runOnUiThread { toggleProgressPanel() }
         }
 
+        /** しおり診断用（原因特定後に外す）。 */
+        @JavascriptInterface
+        fun onBookmarkDebug(info: String) {
+            runOnUiThread {
+                android.app.AlertDialog.Builder(this@MainActivity)
+                    .setTitle("しおり診断")
+                    .setMessage(info)
+                    .setPositiveButton("OK", null)
+                    .show()
+            }
+        }
+
         /** 行をダブルタップしたとき、その位置（本文先頭からの文字数）が通知される。 */
         @JavascriptInterface
         fun onTapSpeech(offset: Int) {
