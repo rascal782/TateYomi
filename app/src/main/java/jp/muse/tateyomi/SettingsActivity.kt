@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
@@ -54,6 +55,8 @@ class SettingsActivity : Activity() {
 
         // メニューの置き場所
         bind(findViewById(R.id.switchMenuSidebar), Prefs.MENU_SIDEBAR, prefs)
+        bindMenuSide(prefs)
+        bindMenuTiles(prefs)
 
         // 読み上げ: エンジン選択・VOICEVOXの声・速度・自動で次話へ・位置追従
         bindTtsEngine(prefs)
@@ -481,6 +484,115 @@ class SettingsActivity : Activity() {
                 .setNegativeButton("キャンセル", null)
                 .show()
         }
+    }
+
+    /** サイドバーの左右選択。 */
+    private fun bindMenuSide(prefs: SharedPreferences) {
+        val button = findViewById<Button>(R.id.menuSideButton)
+        fun show() {
+            button.text = if (prefs.getString(Prefs.MENU_SIDE, "left") == "right") "右" else "左"
+        }
+        show()
+        button.setOnClickListener {
+            val labels = listOf("左", "右")
+            val keys = listOf("left", "right")
+            val current = keys.indexOf(prefs.getString(Prefs.MENU_SIDE, "left"))
+            AlertDialog.Builder(this)
+                .setTitle("サイドバーの位置")
+                .setSingleChoiceItems(labels.toTypedArray(), current) { dialog, which ->
+                    prefs.edit().putString(Prefs.MENU_SIDE, keys[which]).apply()
+                    show()
+                    dialog.dismiss()
+                }
+                .setNegativeButton("キャンセル", null)
+                .show()
+        }
+    }
+
+    /**
+     * メニュータイルの並び順と表示／非表示。行ごとに ↑↓ と
+     * 表示スイッチを付け、変更のたびに保存して一覧を作り直す。
+     */
+    private fun bindMenuTiles(prefs: SharedPreferences) {
+        val container = findViewById<LinearLayout>(R.id.menuTilesContainer)
+        val labels = mapOf(
+            "back" to "← 戻る", "forward" to "→ 進む", "reload" to "↻ 更新",
+            "fontMinus" to "A- 文字を小さく", "fontPlus" to "A+ 文字を大きく",
+            "vertical" to "縦書き",
+            "fullscreen" to "全画面", "reader" to "本文だけ", "speech" to "読み上げ"
+        )
+        fun order(): MutableList<String> {
+            val saved = (prefs.getString(Prefs.MENU_TILES, "") ?: "")
+                .split(",").filter { it in labels }.distinct().toMutableList()
+            for (key in labels.keys) if (key !in saved) saved.add(key)
+            return saved
+        }
+        fun hidden(): MutableSet<String> =
+            (prefs.getString(Prefs.MENU_HIDDEN, "") ?: "")
+                .split(",").filter { it.isNotEmpty() }.toMutableSet()
+        fun save(order: List<String>, hidden: Set<String>) {
+            prefs.edit()
+                .putString(Prefs.MENU_TILES, order.joinToString(","))
+                .putString(Prefs.MENU_HIDDEN, hidden.joinToString(","))
+                .apply()
+        }
+        fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+        fun rebuild() {
+            container.removeAllViews()
+            val ord = order()
+            val hid = hidden()
+            ord.forEachIndexed { index, key ->
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = android.view.Gravity.CENTER_VERTICAL
+                    setPadding(0, dp(6), 0, dp(6))
+                }
+                row.addView(TextView(this).apply {
+                    text = labels[key]
+                    textSize = 15f
+                    setTextColor(getColor(R.color.m3_on_surface))
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                })
+                fun moveButton(text: String, delta: Int): Button = Button(this).apply {
+                    this.text = text
+                    minWidth = 0
+                    setPadding(0, 0, 0, 0)
+                    setBackgroundResource(R.drawable.btn_tonal)
+                    setTextColor(getColor(R.color.m3_on_primary_container))
+                    layoutParams = LinearLayout.LayoutParams(dp(40), dp(38)).apply {
+                        marginStart = dp(6)
+                    }
+                    isEnabled = index + delta in ord.indices
+                    alpha = if (isEnabled) 1f else 0.35f
+                    setOnClickListener {
+                        val o = order()
+                        val i = o.indexOf(key)
+                        val j = i + delta
+                        if (j in o.indices) {
+                            o[i] = o[j].also { o[j] = o[i] }
+                            save(o, hidden())
+                            rebuild()
+                        }
+                    }
+                }
+                row.addView(moveButton("↑", -1))
+                row.addView(moveButton("↓", 1))
+                row.addView(Switch(this).apply {
+                    isChecked = key !in hid
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { marginStart = dp(10) }
+                    setOnCheckedChangeListener { _, checked ->
+                        val h = hidden()
+                        if (checked) h.remove(key) else h.add(key)
+                        save(order(), h)
+                    }
+                })
+                container.addView(row)
+            }
+        }
+        rebuild()
     }
 
     /** 見出しタップで中身を開閉する折り畳みセクション。 */
