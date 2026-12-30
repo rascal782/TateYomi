@@ -2066,9 +2066,11 @@ object TateYomiJs {
         return nav;
       }
       // しおりボタンの送信（委譲）。ページ分割で複製されたナビでも効く。
-      // フォーム送信だとページ全体が再読み込みされるので、fetch で
-      // 同じ内容を送り、ボタンの表示だけ切り替える。もう一度押すと
-      // サイト側と同じく解除になる想定。
+      // サイト側はフォームの submit を横取りして通信し、表示を
+      // その場で切り替えている（実サイト確認 2026-12-30）。
+      // form.submit() はその横取りを素通りして再読み込みになるため、
+      // requestSubmit() でサイト側の処理を通す。表示文言は
+      // サイト側要素から取り直してボタンへ反映する。
       if (!window.__tateyomiBookmarkBound) {
         window.__tateyomiBookmarkBound = true;
         document.addEventListener('click', function(ev){
@@ -2077,48 +2079,24 @@ object TateYomiJs {
           if (!btn) return;
           ev.preventDefault();
           ev.stopPropagation();
-          if (btn.dataset.busy) return;
           var form = (document.forms && document.forms['siori_form']) ||
             document.querySelector('form[name="siori_form"]');
           if (!form) {
             btn.textContent = 'サイトのしおりが見つかりません';
             return;
           }
-          function setBookmarkLabel(text){
-            if (!text) return;
-            document.querySelectorAll('.tateyomi-bookmark-btn').forEach(function(el){
-              el.textContent = text;
-            });
-          }
-          btn.dataset.busy = '1';
-          btn.style.opacity = '0.5';
-          var action = form.getAttribute('action') || location.href;
-          var method = (form.getAttribute('method') || 'GET').toUpperCase();
-          var options = { method: method, credentials: 'same-origin' };
-          if (method === 'GET') {
-            // GET フォームは fetch に body を付けられないので
-            // クエリ文字列にして送る（フォーム送信と同じ形）
-            var params = new URLSearchParams(new FormData(form)).toString();
-            if (params) action += (action.indexOf('?') >= 0 ? '&' : '?') + params;
-          } else {
-            options.body = new FormData(form);
-          }
-          fetch(action, options).then(function(res){
-            return res.text();
-          }).then(function(html){
-            // 応答HTMLに新しいフォームがあれば差し替える
-            // （トークン等が更新される場合に備える）
-            try {
-              var doc = new DOMParser().parseFromString(html, 'text/html');
-              var newForm = doc.querySelector('form[name="siori_form"]');
-              if (newForm) form.innerHTML = newForm.innerHTML;
-              setBookmarkLabel(siteBookmarkLabel(doc));
-            } catch (e) {}
-          }).catch(function(){
-          }).then(function(){
-            delete btn.dataset.busy;
-            btn.style.opacity = '';
-          });
+          if (form.requestSubmit) form.requestSubmit();
+          else form.submit();
+          var tries = 0;
+          var timer = setInterval(function(){
+            var label = siteBookmarkLabel();
+            if (label) {
+              document.querySelectorAll('.tateyomi-bookmark-btn').forEach(function(el){
+                el.textContent = label;
+              });
+            }
+            if (++tries >= 10) clearInterval(timer);
+          }, 300);
         }, true);
       }
       var navStart = makeNav(); if (navStart) target.insertBefore(navStart, target.firstChild);
