@@ -2037,41 +2037,9 @@ object TateYomiJs {
         b.href = '#';
         b.textContent = 'しおりを追加';
         b.className = 'tateyomi-nav-btn tateyomi-bookmark-btn';
-        b.addEventListener('click', function(ev){
-          ev.preventDefault();
-          ev.stopPropagation();
-          // 押した時点で探し直す（サイトのJSが後から要素を作る場合がある）
-          // 診断: フォームとリンクの実物を確認する（原因特定後に外す）
-          var form = (document.forms && document.forms['siori_form']) ||
-            document.querySelector('form[name="siori_form"]');
-          var link = document.querySelector('a[href="javascript:siori_form.submit()"]');
-          var info = [];
-          info.push('form: ' + (form ? 'あり' : 'なし'));
-          if (form) {
-            info.push('action: ' + form.getAttribute('action'));
-            info.push('method: ' + form.getAttribute('method'));
-            info.push('onsubmit: ' + form.getAttribute('onsubmit'));
-            for (var i = 0; i < form.elements.length; i++) {
-              var f = form.elements[i];
-              info.push('field: ' + f.name + ' type=' + f.type +
-                ' value=' + String(f.value).substring(0, 40));
-            }
-          }
-          info.push('link: ' + (link ? 'あり' : 'なし'));
-          if (link) {
-            info.push('link onclick: ' + link.getAttribute('onclick'));
-            info.push('link outer: ' + link.outerHTML.substring(0, 200));
-          }
-          info.push('forms count: ' + document.forms.length);
-          for (var j = 0; j < document.forms.length; j++) {
-            info.push('form[' + j + '] name=' + document.forms[j].name +
-              ' action=' + document.forms[j].getAttribute('action'));
-          }
-          if (window.TateYomiBridge && TateYomiBridge.onBookmarkDebug) {
-            TateYomiBridge.onBookmarkDebug(info.join('\n'));
-          }
-          b.textContent = '診断を表示しました';
-        });
+        // 実際の送信は下の委譲ハンドラで行う。ページ分割方式では
+        // ナビが複製されてページに入るため、要素に直接付けた
+        // リスナーは複製先では効かない。
         nav.appendChild(b);
         if (nextHref) { var n = document.createElement('a'); n.href = nextHref; n.textContent = '次へ'; n.className = 'tateyomi-nav-btn'; nav.appendChild(n); }
         // ナビ上のタップでページめくりが誤発動しないよう伝播を止める
@@ -2079,6 +2047,33 @@ object TateYomiJs {
           nav.addEventListener(type, function(ev){ ev.stopPropagation(); }, { passive: true });
         });
         return nav;
+      }
+      // しおりボタンの送信（委譲）。ページ分割で複製されたナビでも効く。
+      if (!window.__tateyomiBookmarkBound) {
+        window.__tateyomiBookmarkBound = true;
+        document.addEventListener('click', function(ev){
+          var btn = ev.target && ev.target.closest ?
+            ev.target.closest('.tateyomi-bookmark-btn') : null;
+          if (!btn) return;
+          ev.preventDefault();
+          ev.stopPropagation();
+          var form = (document.forms && document.forms['siori_form']) ||
+            document.querySelector('form[name="siori_form"]');
+          if (form) {
+            btn.textContent = 'しおりを追加しました';
+            try { form.submit(); } catch (e) {
+              btn.textContent = 'サイトのしおりが見つかりません';
+            }
+            return;
+          }
+          var link = document.querySelector('a[href="javascript:siori_form.submit()"]');
+          if (link) {
+            btn.textContent = 'しおりを追加しました';
+            try { link.click(); } catch (e) {}
+          } else {
+            btn.textContent = 'サイトのしおりが見つかりません';
+          }
+        }, true);
       }
       var navStart = makeNav(); if (navStart) target.insertBefore(navStart, target.firstChild);
       var navEnd = makeNav(); if (navEnd) target.appendChild(navEnd);
