@@ -1562,8 +1562,9 @@ object TateYomiJs {
           // サイト側表示を止めない（fail open）。
           function buildFootnoteBody(marker){
             var href = marker.getAttribute('href') || '';
-            if (href.charAt(0) !== '#') return null;
-            var node = footnoteLine(href.substring(1));
+            var hash = href.indexOf('#');
+            if (hash < 0) return null;
+            var node = footnoteLine(href.substring(hash + 1));
             if (!node) return null;
             // 先に脚注文を組み立て、文が取れたときだけシートを出す。
             // 取れなかった場合はサイト側の従来表示に任せ、空のシートで
@@ -1636,7 +1637,7 @@ object TateYomiJs {
             if (!t || !t.closest) return null;
             var a = t.closest('a.footnote_link, a[href^="#fn_"], a[href^="#f_"]');
             if (!a || !target.contains(a)) return null;
-            if ((a.getAttribute('href') || '').indexOf('#fn_') !== 0) return null;
+            if ((a.getAttribute('href') || '').indexOf('#fn_') < 0) return null;
             if (a.closest('.footnote_line')) return null;
             return a;
           }
@@ -1650,7 +1651,8 @@ object TateYomiJs {
             if (!t || !t.closest) return null;
             var a = t.closest('a.footnote_link, a[href^="#fn_"], a[href^="#f_"]');
             if (!a || !target.contains(a)) return null;
-            if ((a.getAttribute('href') || '').indexOf('#f_') !== 0) return null;
+            if ((a.getAttribute('href') || '').indexOf('#f_') < 0 ||
+                (a.getAttribute('href') || '').indexOf('#fn_') >= 0) return null;
             return a;
           }
           function goToFootnoteMarker(id){
@@ -1673,7 +1675,8 @@ object TateYomiJs {
             }
             var back = footnoteBacklink(e);
             if (back) {
-              var id = (back.getAttribute('href') || '').substring(1);
+              var bh = back.getAttribute('href') || '';
+              var id = bh.substring(bh.indexOf('#') + 1);
               if (goToFootnoteMarker(id)) { e.preventDefault(); e.stopPropagation(); }
               return;
             }
