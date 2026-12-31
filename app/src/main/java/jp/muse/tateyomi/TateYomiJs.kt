@@ -86,7 +86,7 @@ object TateYomiJs {
         // 譲るのはこのときだけで、ツールバー方式では左端（日本の本の自由端）を
         // 掴んでのドラッグめくりをそのまま始める。
         menuSidebar: Boolean = false,
-        menuRight: Boolean = false,
+        menuSideMode: String = "left",
         marginTop: Int = 16,
         marginRight: Int = 12,
         marginBottom: Int = 16,
@@ -621,7 +621,7 @@ object TateYomiJs {
         window.__tateyomiDragSensitivity = ${dragSensitivityPercent};
         window.__tateyomiDragCommitPercent = ${dragCommitPercent};
         window.__tateyomiMenuSidebar = ${menuSidebar};
-        window.__tateyomiMenuRight = ${menuRight};
+        window.__tateyomiMenuSide = '$menuSideMode';
         window.__tateyomiColPitch = ${fontSizePx} * ${lineHeight};
         window.__tateyomiMargins = { t: ${marginTop}, r: ${marginRight}, b: ${marginBottom}, l: ${marginLeft} };
         window.__tateyomiBasePadR = ${marginRight};
@@ -976,8 +976,8 @@ object TateYomiJs {
             // 場合は touchend のスワイプでめくれる）。ツールバー方式では
             // 左端は日本の本の自由端そのものなので、そのまま掴んでめくれる。
             if (window.__tateyomiMenuSidebar &&
-                ((!window.__tateyomiMenuRight && dx > 0 && touchX < 40) ||
-                 (window.__tateyomiMenuRight && dx < 0 && touchX > window.innerWidth - 40))) {
+                ((window.__tateyomiMenuSide !== 'right' && dx > 0 && touchX < 40) ||
+                 (window.__tateyomiMenuSide !== 'left' && dx < 0 && touchX > window.innerWidth - 40))) {
               dragRejected = true; return;
             }
             if (window.__tateyomiSuppressTurnUntil &&
