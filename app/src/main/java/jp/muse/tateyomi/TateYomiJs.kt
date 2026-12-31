@@ -751,11 +751,22 @@ object TateYomiJs {
             return !!(pg && pg.textContent.length === 0 && pg.querySelector &&
               pg.querySelector('img.tateyomi-illustration'));
           }
+          // ページの文字数（本文だけモードの前へ／しおり／次へナビは除く）。
+          // ナビの文字数を含めると、しおり送信で再読み込みしたとき等に
+          // オフセットがナビ分ずれて1ページ戻ってしまう。
+          function pageTextLen(pg){
+            var len = pg.textContent.length;
+            if (pg.querySelectorAll) {
+              var navs = pg.querySelectorAll('.tateyomi-nav');
+              for (var i = 0; i < navs.length; i++) len -= navs[i].textContent.length;
+            }
+            return len;
+          }
           function currentPos(){
             if (paginated) {
               var off = 0;
               for (var i = 0; i < pageIndex && i < pages.length; i++) {
-                off += pages[i].textContent.length;
+                off += pageTextLen(pages[i]);
               }
               // 挿絵ページは文字数が0で、次の本文ページの先頭と
               // オフセットが同じになる。そのまま保存すると復元時に
@@ -784,7 +795,7 @@ object TateYomiJs {
             if (paginated) {
               var off = 0;
               for (var i = 0; i < pageIndex && i < pages.length; i++) {
-                off += pages[i].textContent.length;
+                off += pageTextLen(pages[i]);
               }
               var total = 0;
               for (var j = 0; j < savedChildren.length; j++) {
@@ -820,7 +831,7 @@ object TateYomiJs {
                 while (guard2++ < 10000) {
                   ensurePage(idx);
                   if (idx >= pages.length) { idx = pages.length - 1; break; }
-                  var len = pages[idx].textContent.length;
+                  var len = pageTextLen(pages[idx]);
                   if (illustRun && isIllustrationPage(pages[idx]) &&
                       acc <= off2 && off2 - acc <= 16) {
                     // 本文だけモードの前へ／次へボタンの文字数分だけ
@@ -1977,35 +1988,117 @@ object TateYomiJs {
       // サイト側のしおり／ブックマーク追加要素を探しておく。本文だけ
       // モードではサイト側UIが隠れるので、前へ／次への間に置いた
       // ボタンからその要素を押して、サイトの機能でしおりを挟む。
-      var bookmarkEl = null;
-      document.querySelectorAll('a, button, input[type="button"], input[type="submit"]').forEach(function(el){
-        if (bookmarkEl || target.contains(el)) return;
-        var t = ((el.textContent || '') + ' ' + (el.value || '')).trim();
-        if (t.indexOf('しおりを挟む') >= 0 || t.indexOf('しおりを挿む') >= 0
-            || t.indexOf('しおりを追加') >= 0 || t.indexOf('ブックマークに追加') >= 0) {
-          bookmarkEl = el;
+      // スマホ表示ではアイコンだけ（文字なし）のことがあるので、
+      // 文字・title・aria-label・alt・class・id・href まで見る。
+      function findBookmarkEl(){
+        // ハーメルンのしおりは href="javascript:siori_form.submit()" の
+        // フォーム送信リンク（実サイト確認 2026-12-28）。まずこれを探す。
+        var direct = document.querySelector('a[href="javascript:siori_form.submit()"]');
+        if (direct && !target.contains(direct)) return direct;
+        var best = null, bestScore = 0;
+        document.querySelectorAll('a, button, input, div, span, li, [role="button"], [onclick]').forEach(function(el){
+          if (target.contains(el)) return;
+          if (el.closest && el.closest('.tateyomi-nav')) return;
+          var text = ((el.textContent || '') + ' ' + (el.value || '')).trim();
+          var attrs = [el.title || '', el.getAttribute('aria-label') || '',
+                       el.getAttribute('alt') || '', el.className || '', el.id || '',
+                       el.href || el.getAttribute('href') || ''].join(' ');
+          var imgAlt = '';
+          var img = el.querySelector ? el.querySelector('img') : null;
+          if (img) imgAlt = (img.alt || '') + ' ' + (img.title || '');
+          var score = 0;
+          if (/しおりを挟む|しおりを挿む|しおりを追加|ブックマークに追加/.test(text)) score = 100;
+          else if (/しおり|ブックマーク/.test(text) && text.length <= 20) score = 80;
+          else if (/しおり|ブックマーク/.test(attrs + ' ' + imgAlt)) score = 60;
+          else if (/siori|shiori|bookmark/i.test(attrs)) score = 40;
+          // div/span のラベル自体が一致した場合は、押せる親要素を優先する
+          if (score > 0 && el.closest) {
+            var clickable = el.closest('a, button, [role="button"], [onclick]');
+            if (clickable && !target.contains(clickable)) el = clickable;
+          }
+          if (score > bestScore) { bestScore = score; best = el; }
+        });
+        return best;
+      }
+      // サイト側しおり要素の表示テキストをそのまま使う。
+      // 文言をこちらで持つと、サイト側の変更に追従できないため。
+      function siteBookmarkLabel(doc){
+        doc = doc || document;
+        var link = doc.querySelector('a[href="javascript:siori_form.submit()"]');
+        if (!link) return '';
+        var text = (link.textContent || '').trim();
+        if (text) return text;
+        // アイコン表示ではラベルがリンクの外（親や兄弟）にある
+        var scope = link.parentElement;
+        for (var depth = 0; scope && depth < 3; depth++) {
+          var t = (scope.textContent || '').trim();
+          if (t && t.length <= 20) return t;
+          scope = scope.parentElement;
         }
-      });
+        return '';
+      }
       function makeNav(){
-        if (!prevHref && !nextHref && !bookmarkEl) return null;
+        if (!prevHref && !nextHref) return null;
         var nav = document.createElement('div');
         nav.className = 'tateyomi-nav';
         if (prevHref) { var p = document.createElement('a'); p.href = prevHref; p.textContent = '前へ'; p.className = 'tateyomi-nav-btn'; nav.appendChild(p); }
-        if (bookmarkEl) {
-          var b = document.createElement('a');
-          b.href = '#';
-          b.textContent = 'しおりを追加';
-          b.className = 'tateyomi-nav-btn tateyomi-bookmark-btn';
-          b.addEventListener('click', function(ev){
-            ev.preventDefault();
-            ev.stopPropagation();
-            try { bookmarkEl.click(); } catch (e) {}
-            b.textContent = 'しおりを追加しました';
+        // なろうは自動栞なので、しおりボタンはハーメルンだけに出す
+        if (location.hostname.indexOf('syosetu.org') < 0) {
+          if (nextHref) { var n2 = document.createElement('a'); n2.href = nextHref; n2.textContent = '次へ'; n2.className = 'tateyomi-nav-btn'; nav.appendChild(n2); }
+          ['touchstart', 'touchmove', 'touchend'].forEach(function(type){
+            nav.addEventListener(type, function(ev){ ev.stopPropagation(); }, { passive: true });
           });
-          nav.appendChild(b);
+          return nav;
         }
+        var b = document.createElement('a');
+        b.href = '#';
+        b.textContent = siteBookmarkLabel() || 'しおり';
+        b.className = 'tateyomi-nav-btn tateyomi-bookmark-btn';
+        // 実際の送信は下の委譲ハンドラで行う。ページ分割方式では
+        // ナビが複製されてページに入るため、要素に直接付けた
+        // リスナーは複製先では効かない。
+        nav.appendChild(b);
         if (nextHref) { var n = document.createElement('a'); n.href = nextHref; n.textContent = '次へ'; n.className = 'tateyomi-nav-btn'; nav.appendChild(n); }
+        // ナビ上のタップでページめくりが誤発動しないよう伝播を止める
+        ['touchstart', 'touchmove', 'touchend'].forEach(function(type){
+          nav.addEventListener(type, function(ev){ ev.stopPropagation(); }, { passive: true });
+        });
         return nav;
+      }
+      // しおりボタンの送信（委譲）。ページ分割で複製されたナビでも効く。
+      // サイト側はフォームの submit を横取りして通信し、表示を
+      // その場で切り替えている（実サイト確認 2026-12-30）。
+      // form.submit() はその横取りを素通りして再読み込みになるため、
+      // requestSubmit() でサイト側の処理を通す。表示文言は
+      // サイト側要素から取り直してボタンへ反映する。
+      if (!window.__tateyomiBookmarkBound) {
+        window.__tateyomiBookmarkBound = true;
+        document.addEventListener('click', function(ev){
+          var btn = ev.target && ev.target.closest ?
+            ev.target.closest('.tateyomi-bookmark-btn') : null;
+          if (!btn) return;
+          ev.preventDefault();
+          ev.stopPropagation();
+          // サイト側リンク自体を押す。済み状態でもう一度押すと
+          // 解除になるのはこの経路（実サイト確認 2026-12-30）。
+          // フォームを直接送信すると済み状態で一覧へ移動してしまう。
+          var link = document.querySelector('a[href="javascript:siori_form.submit()"]');
+          if (!link) {
+            btn.textContent = 'サイトのしおりが見つかりません';
+            return;
+          }
+          link.click();
+          var tries = 0;
+          var timer = setInterval(function(){
+            var label = siteBookmarkLabel();
+            if (label) {
+              document.querySelectorAll('.tateyomi-bookmark-btn').forEach(function(el){
+                el.textContent = label;
+              });
+            }
+            if (++tries >= 10) clearInterval(timer);
+          }, 300);
+        }, true);
       }
       var navStart = makeNav(); if (navStart) target.insertBefore(navStart, target.firstChild);
       var navEnd = makeNav(); if (navEnd) target.appendChild(navEnd);
