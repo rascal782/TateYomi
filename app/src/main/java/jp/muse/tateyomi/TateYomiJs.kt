@@ -1550,10 +1550,10 @@ object TateYomiJs {
               if (!root || root.nodeType !== 1) continue;
               consider(root);
               if (root.querySelectorAll) {
-                root.querySelectorAll('a[id]').forEach(consider);
+                root.querySelectorAll('[id]').forEach(consider);
               }
             }
-            document.querySelectorAll('a[id]').forEach(consider);
+            document.querySelectorAll('[id]').forEach(consider);
             return best;
           }
           // 脚注文を組み立てて返す。文が取れなければ null。
@@ -1651,8 +1651,9 @@ object TateYomiJs {
             if (!t || !t.closest) return null;
             var a = t.closest('a.footnote_link, a[href^="#fn_"], a[href^="#f_"]');
             if (!a || !target.contains(a)) return null;
-            if ((a.getAttribute('href') || '').indexOf('#f_') < 0 ||
-                (a.getAttribute('href') || '').indexOf('#fn_') >= 0) return null;
+            var bh2 = a.getAttribute('href') || '';
+            if (bh2.indexOf('#fnref_') < 0 &&
+                (bh2.indexOf('#f_') < 0 || bh2.indexOf('#fn_') >= 0)) return null;
             return a;
           }
           function goToFootnoteMarker(id){
