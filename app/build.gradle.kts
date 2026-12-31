@@ -9,8 +9,8 @@ android {
         applicationId = "jp.muse.tateyomi"
         minSdk = 26
         targetSdk = 35
-        versionCode = 107
-        versionName = "0.61.0"
+        versionCode = 108
+        versionName = "0.61.1"
     }
     buildTypes { release { isMinifyEnabled = false } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }

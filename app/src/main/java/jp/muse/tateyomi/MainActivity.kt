@@ -1069,6 +1069,7 @@ class MainActivity : Activity() {
         (btnRight.parent as? ViewGroup)?.removeView(btnRight)
         when (menuSideMode) {
             "right" -> {
+                urlBar.addView(btnRight)
                 urlBar.addView(btn)
                 btn.visibility = if (menuSidebar) View.VISIBLE else View.GONE
                 btnRight.visibility = View.GONE
@@ -1082,6 +1083,7 @@ class MainActivity : Activity() {
             }
             else -> {
                 urlBar.addView(btn, 0)
+                urlBar.addView(btnRight)
                 btn.visibility = if (menuSidebar) View.VISIBLE else View.GONE
                 btnRight.visibility = View.GONE
             }
