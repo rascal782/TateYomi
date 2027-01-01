@@ -86,7 +86,7 @@ object TateYomiJs {
         // 譲るのはこのときだけで、ツールバー方式では左端（日本の本の自由端）を
         // 掴んでのドラッグめくりをそのまま始める。
         menuSidebar: Boolean = false,
-        menuRight: Boolean = false,
+        menuSideMode: String = "left",
         marginTop: Int = 16,
         marginRight: Int = 12,
         marginBottom: Int = 16,
@@ -621,7 +621,7 @@ object TateYomiJs {
         window.__tateyomiDragSensitivity = ${dragSensitivityPercent};
         window.__tateyomiDragCommitPercent = ${dragCommitPercent};
         window.__tateyomiMenuSidebar = ${menuSidebar};
-        window.__tateyomiMenuRight = ${menuRight};
+        window.__tateyomiMenuSide = '$menuSideMode';
         window.__tateyomiColPitch = ${fontSizePx} * ${lineHeight};
         window.__tateyomiMargins = { t: ${marginTop}, r: ${marginRight}, b: ${marginBottom}, l: ${marginLeft} };
         window.__tateyomiBasePadR = ${marginRight};
@@ -976,8 +976,8 @@ object TateYomiJs {
             // 場合は touchend のスワイプでめくれる）。ツールバー方式では
             // 左端は日本の本の自由端そのものなので、そのまま掴んでめくれる。
             if (window.__tateyomiMenuSidebar &&
-                ((!window.__tateyomiMenuRight && dx > 0 && touchX < 40) ||
-                 (window.__tateyomiMenuRight && dx < 0 && touchX > window.innerWidth - 40))) {
+                ((window.__tateyomiMenuSide !== 'right' && dx > 0 && touchX < 40) ||
+                 (window.__tateyomiMenuSide !== 'left' && dx < 0 && touchX > window.innerWidth - 40))) {
               dragRejected = true; return;
             }
             if (window.__tateyomiSuppressTurnUntil &&
@@ -1550,10 +1550,10 @@ object TateYomiJs {
               if (!root || root.nodeType !== 1) continue;
               consider(root);
               if (root.querySelectorAll) {
-                root.querySelectorAll('a[id]').forEach(consider);
+                root.querySelectorAll('[id]').forEach(consider);
               }
             }
-            document.querySelectorAll('a[id]').forEach(consider);
+            document.querySelectorAll('[id]').forEach(consider);
             return best;
           }
           // 脚注文を組み立てて返す。文が取れなければ null。
@@ -1562,8 +1562,9 @@ object TateYomiJs {
           // サイト側表示を止めない（fail open）。
           function buildFootnoteBody(marker){
             var href = marker.getAttribute('href') || '';
-            if (href.charAt(0) !== '#') return null;
-            var node = footnoteLine(href.substring(1));
+            var hash = href.indexOf('#');
+            if (hash < 0) return null;
+            var node = footnoteLine(href.substring(hash + 1));
             if (!node) return null;
             // 先に脚注文を組み立て、文が取れたときだけシートを出す。
             // 取れなかった場合はサイト側の従来表示に任せ、空のシートで
@@ -1636,7 +1637,7 @@ object TateYomiJs {
             if (!t || !t.closest) return null;
             var a = t.closest('a.footnote_link, a[href^="#fn_"], a[href^="#f_"]');
             if (!a || !target.contains(a)) return null;
-            if ((a.getAttribute('href') || '').indexOf('#fn_') !== 0) return null;
+            if ((a.getAttribute('href') || '').indexOf('#fn_') < 0) return null;
             if (a.closest('.footnote_line')) return null;
             return a;
           }
@@ -1650,7 +1651,9 @@ object TateYomiJs {
             if (!t || !t.closest) return null;
             var a = t.closest('a.footnote_link, a[href^="#fn_"], a[href^="#f_"]');
             if (!a || !target.contains(a)) return null;
-            if ((a.getAttribute('href') || '').indexOf('#f_') !== 0) return null;
+            var bh2 = a.getAttribute('href') || '';
+            if (bh2.indexOf('#fnref_') < 0 &&
+                (bh2.indexOf('#f_') < 0 || bh2.indexOf('#fn_') >= 0)) return null;
             return a;
           }
           function goToFootnoteMarker(id){
@@ -1673,7 +1676,8 @@ object TateYomiJs {
             }
             var back = footnoteBacklink(e);
             if (back) {
-              var id = (back.getAttribute('href') || '').substring(1);
+              var bh = back.getAttribute('href') || '';
+              var id = bh.substring(bh.indexOf('#') + 1);
               if (goToFootnoteMarker(id)) { e.preventDefault(); e.stopPropagation(); }
               return;
             }

@@ -98,7 +98,8 @@ class MainActivity : Activity() {
     // 設定値（loadSettings で読み直す。キーは Prefs、デフォルト値もそちら側の慣例に従う）
     private var pageMode = false
     private var menuSidebar = false
-    private var menuRight = false // サイドバーを右に出す
+    private var menuSideMode = "left" // left / right / both
+    private var sidebarRight = false // 今開いている（次に開く）側
     private var menuTilesOrder: List<String> = MENU_TILE_KEYS
     private var menuHidden: Set<String> = emptySet()
     private var volumePageKeys = true
@@ -176,7 +177,8 @@ class MainActivity : Activity() {
         nIncAtogaki = prefs.getBoolean(Prefs.NAROU_INC_ATOGAKI, false)
         pageMode = prefs.getBoolean(Prefs.PAGE_MODE, false)
         menuSidebar = prefs.getBoolean(Prefs.MENU_SIDEBAR, false)
-        menuRight = prefs.getString(Prefs.MENU_SIDE, "left") == "right"
+        menuSideMode = prefs.getString(Prefs.MENU_SIDE, "left") ?: "left"
+        sidebarRight = menuSideMode == "right"
         menuTilesOrder = parseMenuTiles(prefs.getString(Prefs.MENU_TILES, null))
         menuHidden = (prefs.getString(Prefs.MENU_HIDDEN, "") ?: "")
             .split(",").filter { it.isNotEmpty() }.toSet()
@@ -496,7 +498,8 @@ class MainActivity : Activity() {
             pendingSettingsReport = true
             startActivity(Intent(this, SettingsActivity::class.java))
         }
-        findViewById<Button>(R.id.menuButton).setOnClickListener { openSidebar() }
+        findViewById<Button>(R.id.menuButton).setOnClickListener { openSidebar(false) }
+        findViewById<Button>(R.id.menuButtonRight).setOnClickListener { openSidebar(true) }
         findViewById<Button>(R.id.drawerClose).setOnClickListener { closeSidebar() }
         findViewById<View>(R.id.drawerScrim).setOnClickListener { closeSidebar() }
         applyMenuStyle()
@@ -914,7 +917,7 @@ class MainActivity : Activity() {
                 nIncTitle, nIncMaegaki, nIncAtogaki,
                 hIncTitle, hIncMaegaki, hIncAtogaki,
                 pageMode, flipAnim, swipeRightNext,
-                flipSensitivityPercent, flipCommitPercent, menuSidebar, menuRight,
+                flipSensitivityPercent, flipCommitPercent, menuSidebar, menuSideMode,
                 marginTop, marginRight, marginBottom, marginLeft,
                 // 初回適用・縦書きOFF→ON直後の位置復元用（形式は検証済み）
                 savedReadingPos(webView.url) ?: ""
@@ -1053,19 +1056,45 @@ class MainActivity : Activity() {
         if (menuSidebar) toolBar2.visibility = View.GONE
     }
 
-    /** サイドバーの左右と、☰ボタンの位置を適用する。 */
+    /** サイドバーの左右（両方モード含む）と、☰ボタンの位置を適用する。 */
     private fun applyMenuSide() {
         val sidebar = findViewById<LinearLayout>(R.id.sidebar)
         (sidebar.layoutParams as android.widget.FrameLayout.LayoutParams).gravity =
-            if (menuRight) android.view.Gravity.END else android.view.Gravity.START
+            if (sidebarRight) android.view.Gravity.END else android.view.Gravity.START
         sidebar.layoutParams = sidebar.layoutParams
         val urlBar = findViewById<LinearLayout>(R.id.urlBar)
         val btn = findViewById<Button>(R.id.menuButton)
+        val btnRight = findViewById<Button>(R.id.menuButtonRight)
         (btn.parent as? ViewGroup)?.removeView(btn)
-        if (menuRight) urlBar.addView(btn) else urlBar.addView(btn, 0)
+        (btnRight.parent as? ViewGroup)?.removeView(btnRight)
+        when (menuSideMode) {
+            "right" -> {
+                urlBar.addView(btnRight)
+                urlBar.addView(btn)
+                btn.visibility = if (menuSidebar) View.VISIBLE else View.GONE
+                btnRight.visibility = View.GONE
+            }
+            "both" -> {
+                urlBar.addView(btn, 0)
+                urlBar.addView(btnRight)
+                val vis = if (menuSidebar) View.VISIBLE else View.GONE
+                btn.visibility = vis
+                btnRight.visibility = vis
+            }
+            else -> {
+                urlBar.addView(btn, 0)
+                urlBar.addView(btnRight)
+                btn.visibility = if (menuSidebar) View.VISIBLE else View.GONE
+                btnRight.visibility = View.GONE
+            }
+        }
         (btn.layoutParams as LinearLayout.LayoutParams).apply {
-            marginStart = if (menuRight) dp(8) else 0
-            marginEnd = if (menuRight) 0 else dp(8)
+            marginStart = if (menuSideMode == "right") dp(8) else 0
+            marginEnd = if (menuSideMode == "right") 0 else dp(8)
+        }
+        (btnRight.layoutParams as LinearLayout.LayoutParams).apply {
+            marginStart = dp(8)
+            marginEnd = 0
         }
     }
 
@@ -1114,7 +1143,6 @@ class MainActivity : Activity() {
                 slot.addView(controls)
             }
             restyleControlsForSidebar()
-            btn.visibility = View.VISIBLE
         } else {
             if (sidebarOpen) closeSidebar()
             if (controls.parent !== header) {
@@ -1122,7 +1150,6 @@ class MainActivity : Activity() {
                 header.addView(controls)
             }
             restoreToolbarControls()
-            btn.visibility = View.GONE
             findViewById<View>(R.id.sidebar).visibility = View.GONE
             findViewById<View>(R.id.drawerScrim).visibility = View.GONE
         }
@@ -1193,8 +1220,10 @@ class MainActivity : Activity() {
         savedToolbarTexts?.forEach { (btn, text) -> btn.text = text }
     }
 
-    private fun openSidebar() {
+    private fun openSidebar(right: Boolean = sidebarRight) {
         if (!menuSidebar || sidebarOpen) return
+        sidebarRight = right
+        applyMenuSide()
         sidebarOpen = true
         val sidebar = findViewById<View>(R.id.sidebar)
         val scrim = findViewById<View>(R.id.drawerScrim)
@@ -1203,7 +1232,7 @@ class MainActivity : Activity() {
         sidebar.post {
             val w = sidebar.width.toFloat()
             if (w > 0) {
-                sidebar.translationX = if (menuRight) w else -w
+                sidebar.translationX = if (sidebarRight) w else -w
                 sidebar.animate().translationX(0f).setDuration(200).start()
             }
             scrim.alpha = 0f
@@ -1218,7 +1247,7 @@ class MainActivity : Activity() {
         val scrim = findViewById<View>(R.id.drawerScrim)
         val w = sidebar.width.toFloat()
         if (w > 0) {
-            sidebar.animate().translationX(if (menuRight) w else -w).setDuration(180).withEndAction {
+            sidebar.animate().translationX(if (sidebarRight) w else -w).setDuration(180).withEndAction {
                 sidebar.visibility = View.GONE
                 scrim.visibility = View.GONE
                 sidebar.translationX = 0f
@@ -1877,18 +1906,20 @@ class MainActivity : Activity() {
                 }
                 MotionEvent.ACTION_MOVE -> {
                     val screenW = resources.displayMetrics.widthPixels.toFloat()
-                    val atEdge = if (menuRight) {
-                        edgeDownX > screenW - 32 * density
-                    } else {
-                        edgeDownX in 0f..(32 * density)
+                    val fromRight = edgeDownX > screenW - 32 * density
+                    val fromLeft = edgeDownX in 0f..(32 * density)
+                    val atEdge = when (menuSideMode) {
+                        "right" -> fromRight
+                        "both" -> fromLeft || fromRight
+                        else -> fromLeft
                     }
                     if (!edgeFired && atEdge) {
                         val dx = ev.x - edgeDownX
                         val dy = Math.abs(ev.y - edgeDownY)
-                        val toward = if (menuRight) -dx else dx
+                        val toward = if (fromRight) -dx else dx
                         if (toward > 44 * density && dy < 56 * density) {
                             edgeFired = true
-                            openSidebar()
+                            openSidebar(fromRight)
                             if (::webView.isInitialized) {
                                 webView.evaluateJavascript(
                                     "window.__tateyomiSuppressTurnUntil = Date.now() + 600;", null

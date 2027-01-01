@@ -490,12 +490,16 @@ class SettingsActivity : Activity() {
     private fun bindMenuSide(prefs: SharedPreferences) {
         val button = findViewById<Button>(R.id.menuSideButton)
         fun show() {
-            button.text = if (prefs.getString(Prefs.MENU_SIDE, "left") == "right") "右" else "左"
+            button.text = when (prefs.getString(Prefs.MENU_SIDE, "left")) {
+                "right" -> "右"
+                "both" -> "両方"
+                else -> "左"
+            }
         }
         show()
         button.setOnClickListener {
-            val labels = listOf("左", "右")
-            val keys = listOf("left", "right")
+            val labels = listOf("左", "右", "両方")
+            val keys = listOf("left", "right", "both")
             val current = keys.indexOf(prefs.getString(Prefs.MENU_SIDE, "left"))
             AlertDialog.Builder(this)
                 .setTitle("サイドバーの位置")
